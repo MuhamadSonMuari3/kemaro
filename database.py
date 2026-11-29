@@ -2,14 +2,17 @@ import sqlite3
 import os
 import shutil
 import tempfile
+from turso_client import TursoConnection
 
-# Pada Vercel Serverless Function, filesystem bersifat read-only kecuali folder temporary
+# Turso Cloud Database Credentials (bisa dari ENV atau default yang telah diset)
+TURSO_URL = os.environ.get('TURSO_DATABASE_URL', 'libsql://kemaro-db-muhamadsonmuari3.aws-ap-southeast-1.turso.io')
+TURSO_AUTH_TOKEN = os.environ.get('TURSO_AUTH_TOKEN', 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTU5NTI3NDUsImlkIjoiMDFhMjI3MWYtNWEwMS03MzQ3LWExNWMtN2Q5MTM3ZjUzODkyIiwia2lkIjoiYm81T3lGRHBLaHdCRjBXblVOdXlDZ2pKbXlBTlZNSW1YYXkyMVNBa3FXNCIsInJpZCI6IjdjY2RkMjA0LTYyNzItNGY5Ni1iNWRkLTM1ZmNlZDRmN2VlMiJ9.WgM0qUW6Wdp2ws6tc26blHEL_ja8WXPRFtb69Ep0SNDvVBLYDyJAcUMztuRRekiodnsEm-NkfK04uao7yxlnAw')
+
 BASE_DIR = os.path.dirname(__file__)
 SRC_DB = os.path.join(BASE_DIR, 'sim_aset.db')
 
-if os.environ.get('VERCEL'):
+if os.environ.get('VERCEL') and not TURSO_URL:
     DATABASE_PATH = os.path.join(tempfile.gettempdir(), 'sim_aset.db')
-    # Copy db awal ke temp directory jika belum ada di serverless instance
     if not os.path.exists(DATABASE_PATH) and os.path.exists(SRC_DB):
         try:
             shutil.copy2(SRC_DB, DATABASE_PATH)
@@ -19,6 +22,12 @@ else:
     DATABASE_PATH = SRC_DB
 
 def get_db():
+    if TURSO_URL and TURSO_AUTH_TOKEN:
+        try:
+            return TursoConnection(TURSO_URL, TURSO_AUTH_TOKEN)
+        except Exception as e:
+            print(f"Turso connection error, fallback to local sqlite: {e}")
+            
     conn = sqlite3.connect(DATABASE_PATH)
     conn.row_factory = sqlite3.Row
     return conn
