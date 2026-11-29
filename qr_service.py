@@ -1,8 +1,13 @@
 import os
+import tempfile
 import qrcode
 from PIL import Image, ImageDraw, ImageFont
 
-QR_DIR = os.path.join(os.path.dirname(__file__), 'static', 'qrcodes')
+# Pada Vercel Serverless (Linux Lambda), filesystem bersifat read-only kecuali folder temp
+if os.environ.get('VERCEL'):
+    QR_DIR = os.path.join(tempfile.gettempdir(), 'qrcodes')
+else:
+    QR_DIR = os.path.join(os.path.dirname(__file__), 'static', 'qrcodes')
 
 def ensure_qr_dir():
     if not os.path.exists(QR_DIR):

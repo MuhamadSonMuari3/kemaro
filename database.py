@@ -1,19 +1,20 @@
 import sqlite3
 import os
 import shutil
+import tempfile
 
-# Pada Vercel Serverless Function, filesystem bersifat read-only kecuali folder /tmp
+# Pada Vercel Serverless Function, filesystem bersifat read-only kecuali folder temporary
 BASE_DIR = os.path.dirname(__file__)
 SRC_DB = os.path.join(BASE_DIR, 'sim_aset.db')
 
 if os.environ.get('VERCEL'):
-    DATABASE_PATH = '/tmp/sim_aset.db'
-    # Copy db awal ke /tmp jika belum ada di serverless instance
+    DATABASE_PATH = os.path.join(tempfile.gettempdir(), 'sim_aset.db')
+    # Copy db awal ke temp directory jika belum ada di serverless instance
     if not os.path.exists(DATABASE_PATH) and os.path.exists(SRC_DB):
         try:
             shutil.copy2(SRC_DB, DATABASE_PATH)
         except Exception as e:
-            print(f"Warning copying DB to /tmp: {e}")
+            print(f"Warning copying DB to tempdir: {e}")
 else:
     DATABASE_PATH = SRC_DB
 

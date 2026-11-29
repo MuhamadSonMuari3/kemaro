@@ -2,7 +2,7 @@ import os
 import hashlib
 from datetime import datetime
 from functools import wraps
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, Response, session
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, Response, session, send_from_directory
 from database import get_db, init_db
 from qr_service import generate_asset_qr
 from import_service import parse_and_import_excel
@@ -34,12 +34,23 @@ def login_required(f):
 @app.before_request
 def require_login_globally():
     # Daftar endpoint publik yang tidak memerlukan login
-    public_endpoints = ['login', 'static']
+    public_endpoints = ['login', 'static', 'serve_dynamic_qrcode']
     
     if request.endpoint and request.endpoint not in public_endpoints:
         if 'user' not in session:
             # Jika user belum login, alihkan langsung ke halaman login
             return redirect(url_for('login', next=request.url))
+
+# Endpoint untuk melayani QR Code dari temp directory jika di Vercel atau static jika di local
+@app.route('/static/qrcodes/<path:filename>')
+def serve_dynamic_qrcode(filename):
+    if os.environ.get('VERCEL'):
+        import tempfile
+        tmp_dir = os.path.join(tempfile.gettempdir(), 'qrcodes')
+        if os.path.exists(os.path.join(tmp_dir, filename)):
+            return send_from_directory(tmp_dir, filename)
+    local_dir = os.path.join(app.root_path, 'static', 'qrcodes')
+    return send_from_directory(local_dir, filename)
 
 # ----------------- 0. AUTENTIKASI (LOGIN & LOGOUT) -----------------
 @app.route('/login', methods=['GET', 'POST'])
