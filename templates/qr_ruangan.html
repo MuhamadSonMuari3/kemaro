@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}QR Ruangan - Tagging & Pintu DBR{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <i class="ph ph-qr-code text-indigo-600"></i> QR Code Ruangan (Tagging Pintu DBR)
+            </h1>
+            <p class="text-xs text-slate-500 mt-1">Cetak dan tempel QR Code pada pintu setiap ruangan. Saat di-scan, sistem langsung menampilkan daftar inventaris barang di ruangan tersebut.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{{ url_for('room_add') }}" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
+                <i class="ph ph-plus-circle text-base"></i> Tambah Ruangan
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-xs font-semibold transition">
+                <i class="ph ph-house text-base"></i> Beranda
+            </a>
+        </div>
+    </div>
+
+    <!-- Grid QR Pintu Ruangan -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for r in rooms %}
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 flex flex-col justify-between text-center hover:shadow-md transition">
+            <div>
+                <span class="px-3 py-1 bg-indigo-50 text-indigo-700 font-mono font-bold text-xs rounded-lg border border-indigo-100">
+                    {{ r.code }}
+                </span>
+                <h3 class="text-lg font-bold text-slate-900 mt-2">{{ r.name }}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">{{ r.building or '-' }} • {{ r.floor or '-' }}</p>
+
+                <!-- Box Gambar QR Ruangan -->
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl my-4 inline-block">
+                    <img src="{{ url_for('static', filename='qrcodes/room_' + r.code + '.png') }}" alt="QR {{ r.code }}" class="w-40 h-40 mx-auto bg-white p-2 rounded-xl shadow-sm">
+                </div>
+
+                <div class="text-xs text-slate-600 space-y-1">
+                    <p><strong>PIC:</strong> {{ r.pic_name or 'Belum ditentukan' }}</p>
+                    <p class="text-slate-400 font-medium">{{ r.total_items }} Unit Barang Terdata</p>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-center gap-2">
+                <a href="{{ url_for('dbr_detail', room_id=r.id) }}" class="px-3 py-1.5 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg hover:bg-blue-100 transition">
+                    Lihat Isi DBR
+                </a>
+                <a href="{{ url_for('dbr_print', room_id=r.id) }}" target="_blank" class="px-3 py-1.5 bg-slate-900 text-white text-xs font-bold rounded-lg hover:bg-slate-800 transition">
+                    Cetak Lembar DBR
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

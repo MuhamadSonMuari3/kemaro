@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+{% block title %}Katalog Aset & Inventaris - QR Code{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <i class="ph ph-archive text-blue-600"></i> Katalog Aset Terpadu
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">Daftar seluruh inventaris dan peralatan dengan identitas nomor registrasi dan QR Code terenkapsulasi.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ url_for('import_excel') }}" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
+                <i class="ph ph-file-xls text-base"></i> Import Excel / CSV
+            </a>
+            <a href="{{ url_for('print_all_labels') }}" target="_blank" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
+                <i class="ph ph-printer text-base"></i> Cetak Lembar Stiker QR Massal
+            </a>
+            <a href="{{ url_for('asset_add') }}" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
+                <i class="ph ph-plus-circle text-base"></i> Daftarkan Aset Baru
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+        <form method="GET" action="{{ url_for('asset_list') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <!-- Tab Klasifikasi Barang KEMARO -->
+            <div class="sm:col-span-2 lg:col-span-5 flex items-center gap-2 border-b border-slate-100 pb-2 mb-1">
+                <span class="text-xs font-bold text-slate-500 mr-2">Jenis Barang:</span>
+                <a href="{{ url_for('asset_list') }}" class="px-3 py-1 rounded-lg text-xs font-semibold transition {% if not request.args.get('type') %}bg-blue-600 text-white shadow-sm{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+                    Semua Barang
+                </a>
+                <a href="{{ url_for('asset_list', type='asset') }}" class="px-3 py-1 rounded-lg text-xs font-semibold transition {% if request.args.get('type') == 'asset' %}bg-blue-600 text-white shadow-sm{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+                    Aset (Referensi Nomor SAP)
+                </a>
+                <a href="{{ url_for('asset_list', type='nonasset') }}" class="px-3 py-1 rounded-lg text-xs font-semibold transition {% if request.args.get('type') == 'nonasset' %}bg-blue-600 text-white shadow-sm{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+                    Nonaset
+                </a>
+            </div>
+
+            <div class="lg:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Pencarian Aset / Kode / Merk</label>
+                <div class="relative">
+                    <input type="text" name="q" value="{{ request.args.get('q', '') }}" placeholder="Cari nama barang, kode aset, S/N..." class="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <i class="ph ph-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Filter Ruangan (DBR)</label>
+                <select name="room_id" class="w-full py-2 px-3 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Semua Ruangan</option>
+                    {% for r in rooms %}
+                    <option value="{{ r.id }}" {% if request.args.get('room_id')|int == r.id %}selected{% endif %}>{{ r.code }} - {{ r.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kondisi Fisik</label>
+                <select name="condition" class="w-full py-2 px-3 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">Semua Kondisi</option>
+                    <option value="Baik" {% if request.args.get('condition') == 'Baik' %}selected{% endif %}>Baik</option>
+                    <option value="Rusak Ringan" {% if request.args.get('condition') == 'Rusak Ringan' %}selected{% endif %}>Rusak Ringan</option>
+                    <option value="Rusak Berat" {% if request.args.get('condition') == 'Rusak Berat' %}selected{% endif %}>Rusak Berat</option>
+                </select>
+            </div>
+
+            <div class="flex items-end gap-2">
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2 px-3 rounded-xl transition">
+                    Terapkan Filter
+                </button>
+                <a href="{{ url_for('asset_list') }}" class="p-2 border border-slate-200 text-slate-500 hover:bg-slate-100 rounded-xl" title="Reset">
+                    <i class="ph ph-arrow-counter-clockwise text-base"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Form Batch Action (Checklist Massal) -->
+    <form id="batchDeleteForm" method="POST" action="{{ url_for('asset_batch_delete') }}">
+        
+        <!-- Batch Action Bar & Info Bar -->
+        <div id="batchActionBar" class="bg-slate-900 text-white px-5 py-3 rounded-2xl mb-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg border border-slate-800 transition-all">
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="checkAllTop" onchange="toggleSelectAll(this)" class="w-4 h-4 text-blue-600 bg-slate-800 border-slate-600 rounded focus:ring-blue-500 cursor-pointer">
+                    <label for="checkAllTop" class="text-xs font-semibold cursor-pointer select-none">Pilih 10 di Halaman Ini</label>
+                </div>
+                <span class="text-slate-600 hidden sm:inline">|</span>
+                <span class="text-xs text-slate-300">
+                    Terpilih: <strong id="selectedCount" class="text-white font-mono bg-blue-600 px-2 py-0.5 rounded-full text-xs">0</strong> aset
+                </span>
+                <span class="text-slate-600 hidden sm:inline">|</span>
+                <span class="text-xs text-slate-400">
+                    Menampilkan <strong>{{ pagination.start_index }} - {{ pagination.end_index }}</strong> dari total <strong>{{ pagination.total_items }}</strong> aset
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="confirmBatchDelete()" id="btnDeleteSelected" disabled class="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:hover:bg-red-600 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                    <i class="ph ph-trash text-base"></i> Hapus Aset Terpilih
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabel Katalog Aset -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
+                            <th class="py-3 px-4 w-10 text-center">
+                                <input type="checkbox" id="checkAllTable" onchange="toggleSelectAll(this)" class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer" title="Pilih Semua di Halaman Ini">
+                            </th>
+                            <th class="py-3 px-3 w-10 text-center">No</th>
+                            <th class="py-3 px-4">Kode Registrasi</th>
+                            <th class="py-3 px-4">Nama Barang & Merk</th>
+                            <th class="py-3 px-4">Lokasi Ruangan (DBR)</th>
+                            <th class="py-3 px-4">Kondisi</th>
+                            <th class="py-3 px-4 text-center">QR Code</th>
+                            <th class="py-3 px-4 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for asset in assets %}
+                        <tr class="hover:bg-slate-50/70 transition-colors">
+                            <!-- Checklist Box -->
+                            <td class="py-3.5 px-4 text-center">
+                                <input type="checkbox" name="selected_assets" value="{{ asset.id }}" onchange="updateSelectedCount()" class="asset-checkbox w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer">
+                            </td>
+
+                            <td class="py-3.5 px-3 text-center font-semibold text-slate-400">
+                                {{ (pagination.page - 1) * pagination.per_page + loop.index }}
+                            </td>
+                            
+                            <td class="py-3.5 px-4 font-mono">
+                                <span class="font-bold text-blue-700 block">{{ asset.asset_code }}</span>
+                                <span class="text-slate-400 text-[10px] block">Th: {{ asset.acquisition_year or '-' }} • NUP: {{ asset.nup or 1 }}</span>
+                            </td>
+
+                            <td class="py-3.5 px-4">
+                                <a href="{{ url_for('asset_detail', asset_id=asset.id) }}" class="font-bold text-slate-900 hover:text-blue-600 block">
+                                    {{ asset.name }}
+                                </a>
+                                <span class="text-slate-500 text-[11px] block">
+                                    {{ asset.brand or '-' }} {{ asset.model or '' }}
+                                </span>
+                            </td>
+
+                            <td class="py-3.5 px-4">
+                                {% if asset.room_name %}
+                                <a href="{{ url_for('dbr_detail', room_id=asset.room_id) }}" class="inline-flex items-center gap-1 font-semibold text-indigo-700 hover:underline">
+                                    <i class="ph ph-door"></i> {{ asset.room_code }} - {{ asset.room_name }}
+                                </a>
+                                {% else %}
+                                <span class="text-slate-400 italic">Belum ditempatkan</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="py-3.5 px-4">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold {% if asset.condition == 'Baik' %}bg-emerald-50 text-emerald-700 border border-emerald-200{% elif asset.condition == 'Rusak Ringan' %}bg-amber-50 text-amber-700 border border-amber-200{% else %}bg-red-50 text-red-700 border border-red-200{% endif %}">
+                                    {{ asset.condition }}
+                                </span>
+                            </td>
+
+                            <td class="py-3.5 px-4 text-center">
+                                {% if asset.qr_code_path %}
+                                <a href="{{ url_for('static', filename=asset.qr_code_path) }}" target="_blank">
+                                    <img src="{{ url_for('static', filename=asset.qr_code_path) }}" alt="QR" class="w-8 h-8 inline-block border rounded bg-white hover:scale-150 transition-transform">
+                                </a>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+
+                            <td class="py-3.5 px-4 text-right">
+                                <div class="flex items-center justify-end gap-1">
+                                    <a href="{{ url_for('asset_print_label', asset_id=asset.id) }}" target="_blank" class="p-1.5 text-slate-500 hover:text-slate-900 rounded hover:bg-slate-100" title="Cetak Stiker Label QR">
+                                        <i class="ph ph-printer text-base"></i>
+                                    </a>
+                                    <a href="{{ url_for('asset_mutate', asset_id=asset.id) }}" class="p-1.5 text-amber-600 hover:text-amber-800 rounded hover:bg-amber-50" title="Mutasi / Pindah Ruangan">
+                                        <i class="ph ph-arrows-left-right text-base"></i>
+                                    </a>
+                                    <a href="{{ url_for('asset_detail', asset_id=asset.id) }}" class="p-1.5 text-blue-600 hover:text-blue-800 rounded hover:bg-blue-50" title="Detail / Edit">
+                                        <i class="ph ph-eye text-base"></i>
+                                    </a>
+                                    <!-- Tombol Hapus Satuan -->
+                                    <button type="button" onclick="confirmSingleDelete('{{ asset.id }}', '{{ asset.name }}', '{{ asset.asset_code }}')" class="p-1.5 text-red-500 hover:text-red-700 rounded hover:bg-red-50 cursor-pointer" title="Hapus Aset">
+                                        <i class="ph ph-trash text-base"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="py-12 text-center text-slate-400">
+                                Tidak ditemukan data aset sesuai kriteria pencarian.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Bar (Navigasi Per 10 Halaman) -->
+            {% if pagination.total_pages > 1 %}
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+                <div class="text-slate-500">
+                    Halaman <strong class="text-slate-900 font-semibold">{{ pagination.page }}</strong> dari <strong class="text-slate-900 font-semibold">{{ pagination.total_pages }}</strong> (Total {{ pagination.total_items }} Aset)
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <!-- Tombol First Page -->
+                    <a href="{{ url_for('asset_list', page=1, q=request.args.get('q', ''), room_id=request.args.get('room_id', ''), condition=request.args.get('condition', '')) }}" 
+                       class="px-2.5 py-1.5 border border-slate-200 bg-white rounded-lg hover:bg-slate-100 font-medium {% if pagination.page == 1 %}pointer-events-none opacity-40{% endif %}" title="Halaman Pertama">
+                        <i class="ph ph-caret-double-left"></i>
+                    </a>
+
+                    <!-- Tombol Sebelumnya (Prev) -->
+                    <a href="{{ url_for('asset_list', page=pagination.prev_page, q=request.args.get('q', ''), room_id=request.args.get('room_id', ''), condition=request.args.get('condition', '')) }}" 
+                       class="px-3 py-1.5 border border-slate-200 bg-white rounded-lg hover:bg-slate-100 font-medium flex items-center gap-1 {% if not pagination.has_prev %}pointer-events-none opacity-40{% endif %}">
+                        <i class="ph ph-caret-left"></i> Prev
+                    </a>
+
+                    <!-- Angka Halaman Sekitar -->
+                    {% set start_p = [pagination.page - 2, 1]|max %}
+                    {% set end_p = [pagination.page + 2, pagination.total_pages]|min %}
+                    
+                    {% for p in range(start_p, end_p + 1) %}
+                    <a href="{{ url_for('asset_list', page=p, q=request.args.get('q', ''), room_id=request.args.get('room_id', ''), condition=request.args.get('condition', '')) }}" 
+                       class="px-3 py-1.5 rounded-lg font-bold border transition {% if p == pagination.page %}bg-blue-600 text-white border-blue-600 shadow-sm{% else %}bg-white border-slate-200 text-slate-700 hover:bg-slate-100{% endif %}">
+                        {{ p }}
+                    </a>
+                    {% endfor %}
+
+                    <!-- Tombol Berikutnya (Next) -->
+                    <a href="{{ url_for('asset_list', page=pagination.next_page, q=request.args.get('q', ''), room_id=request.args.get('room_id', ''), condition=request.args.get('condition', '')) }}" 
+                       class="px-3 py-1.5 border border-slate-200 bg-white rounded-lg hover:bg-slate-100 font-medium flex items-center gap-1 {% if not pagination.has_next %}pointer-events-none opacity-40{% endif %}">
+                        Next <i class="ph ph-caret-right"></i>
+                    </a>
+
+                    <!-- Tombol Last Page -->
+                    <a href="{{ url_for('asset_list', page=pagination.total_pages, q=request.args.get('q', ''), room_id=request.args.get('room_id', ''), condition=request.args.get('condition', '')) }}" 
+                       class="px-2.5 py-1.5 border border-slate-200 bg-white rounded-lg hover:bg-slate-100 font-medium {% if pagination.page == pagination.total_pages %}pointer-events-none opacity-40{% endif %}" title="Halaman Terakhir">
+                        <i class="ph ph-caret-double-right"></i>
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </form>
+
+    <!-- Form Tersembunyi untuk Hapus Satuan -->
+    <form id="singleDeleteForm" method="POST" action="" class="hidden"></form>
+</div>
+
+<script>
+    // 1. Checklist Semua / Batal Semua di Halaman Aktif
+    function toggleSelectAll(master) {
+        const checkboxes = document.querySelectorAll('.asset-checkbox');
+        checkboxes.forEach(cb => {
+            cb.checked = master.checked;
+        });
+        document.getElementById('checkAllTop').checked = master.checked;
+        document.getElementById('checkAllTable').checked = master.checked;
+        updateSelectedCount();
+    }
+
+    // 2. Hitung jumlah aset yang diceklis
+    function updateSelectedCount() {
+        const checkboxes = document.querySelectorAll('.asset-checkbox:checked');
+        const count = checkboxes.length;
+        document.getElementById('selectedCount').innerText = count;
+        
+        const btnDelete = document.getElementById('btnDeleteSelected');
+        if (count > 0) {
+            btnDelete.disabled = false;
+        } else {
+            btnDelete.disabled = true;
+        }
+    }
+
+    // 3. Konfirmasi Hapus Massal
+    function confirmBatchDelete() {
+        const count = document.querySelectorAll('.asset-checkbox:checked').length;
+        if (count === 0) {
+            alert('Silakan ceklis minimal satu aset yang ingin dihapus.');
+            return;
+        }
+        if (confirm(`PERINGATAN: Apakah Anda yakin ingin MENGHAPUS ${count} aset terpilih secara permanen dari sistem? Tindakan ini tidak dapat dibatalkan.`)) {
+            document.getElementById('batchDeleteForm').submit();
+        }
+    }
+
+    // 4. Konfirmasi Hapus Satuan
+    function confirmSingleDelete(assetId, assetName, assetCode) {
+        if (confirm(`Apakah Anda yakin ingin menghapus barang "${assetName}" (${assetCode}) secara permanen?`)) {
+            const form = document.getElementById('singleDeleteForm');
+            form.action = `/asset/${assetId}/delete`;
+            form.submit();
+        }
+    }
+</script>
+{% endblock %}

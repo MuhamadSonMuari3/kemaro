@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Katalog Aset Kantor OJK Provinsi Sumatera Selatan - Posisi Juni Tahun 2026</title>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+        body {
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #e2e8f0;
+            color: #111;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .page {
+            width: 21cm;
+            min-height: 29.7cm;
+            padding: 1.5cm 1.4cm;
+            margin: 20px auto;
+            background: #ffffff;
+            box-sizing: border-box;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            page-break-after: always;
+        }
+
+        /* Banner Header Kuning Emas Elegan Sesuai Dokumen Resmi */
+        .page-header-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #f59e0b;
+            border: 2px solid #000;
+            padding: 8px 14px;
+            margin-bottom: 20px;
+        }
+        .page-header-title {
+            font-size: 11pt;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #000;
+            letter-spacing: 0.3px;
+            line-height: 1.25;
+        }
+        .page-number-box {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #1e3a8a;
+            padding-left: 10px;
+        }
+
+        /* Cover Depan (Halaman 1) */
+        .cover-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 26cm;
+            text-align: center;
+            gap: 20px;
+        }
+        .cover-box-blue {
+            background-color: #93c5fd;
+            border: 2px solid #1e3a8a;
+            padding: 24px 30px;
+            border-radius: 12px;
+            width: 80%;
+            margin: 15px 0;
+        }
+        .cover-box-blue h2 {
+            font-size: 16pt;
+            font-weight: 900;
+            color: #1e3a8a;
+            margin: 0 0 10px 0;
+            letter-spacing: 1px;
+        }
+        .cover-box-blue h1 {
+            font-size: 19pt;
+            font-weight: 900;
+            color: #b91c1c;
+            margin: 6px 0;
+            text-shadow: 1px 1px 0 #fff;
+        }
+        .cover-images-grid {
+            display: grid;
+            grid-cols: 2;
+            gap: 15px;
+            width: 100%;
+            max-width: 17cm;
+        }
+
+        /* Tabel Grid 5 Baris x 2 Kolom Komparasi Sesuai Template PDF */
+        .catalog-grid-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        .catalog-grid-table td {
+            border: 1.5px solid #000;
+            width: 25%;
+            height: 4.8cm;
+            padding: 6px 8px;
+            vertical-align: middle;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .info-cell {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+        }
+        .asset-title {
+            font-size: 9.5pt;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #000;
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+        .asset-subtitle {
+            font-size: 8.5pt;
+            font-weight: 700;
+            color: #1f2937;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+        .asset-year {
+            font-size: 13.5pt;
+            font-weight: 800;
+            color: #d97706; /* Warna kuning oranye emas */
+            margin: 3px 0;
+        }
+        .asset-qty {
+            font-size: 8.5pt;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        /* Sel Gambar */
+        .image-cell {
+            padding: 4px !important;
+        }
+        .image-cell img {
+            max-width: 95%;
+            max-height: 4.2cm;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+        .no-photo-placeholder {
+            width: 100%;
+            height: 3.8cm;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            font-size: 8pt;
+            font-weight: bold;
+        }
+
+        /* Toolbar Cetak */
+        .no-print-toolbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #0f172a;
+            color: #fff;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 9999;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .btn-print {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-print:hover {
+            background: #1d4ed8;
+        }
+
+        @media print {
+            .no-print-toolbar { display: none !important; }
+            body { background: transparent; }
+            .page {
+                margin: 0;
+                box-shadow: none;
+                width: 100%;
+                height: 100%;
+                padding: 1.2cm 1cm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print-toolbar">
+        <div>
+            <strong>Preview Format Cetak Buku Katalog Aset (Standar Posisi Juni Tahun 2026)</strong>
+            <span style="font-size: 11px; color: #94a3b8; margin-left: 10px;">Format 1 Halaman = 5 Baris x 2 Kolom (Item & Foto)</span>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ url_for('laporan') }}" style="color: #cbd5e1; text-decoration: none; padding: 8px 14px; font-size: 13px;">Kembali</a>
+            <button onclick="window.print()" class="btn-print">Cetak / Unduh PDF</button>
+        </div>
+    </div>
+
+    <div style="height: 50px;" class="no-print-toolbar-spacer"></div>
+
+    <!-- HALAMAN COVER / SAMPUL RESMI (Halaman 1) -->
+    <div class="page">
+        <div class="page-header-box">
+            <div class="page-header-title">
+                KATALOG ASET KANTOR OJK PROVINSI SUMATERA SELATAN<br>
+                POSISI JUNI TAHUN 2026
+            </div>
+            <div class="page-number-box">1</div>
+        </div>
+
+        <div class="cover-container">
+            <div style="margin-top: 10px;">
+                <img src="{{ url_for('static', filename='images/logo_ojk.png') }}" alt="Logo Otoritas Jasa Keuangan" style="height: 90px; width: auto; object-contain: contain;">
+            </div>
+
+            <div class="cover-box-blue">
+                <h2>KATALOG ASET</h2>
+                <h1>KANTOR OJK PROVINSI</h1>
+                <h1>SUMATERA SELATAN</h1>
+                <div style="font-size: 14pt; font-weight: 800; color: #1e3a8a; margin: 6px 0;">DAN</div>
+                <h1>BANGKA BELITUNG</h1>
+            </div>
+
+            <div style="margin-top: 20px; font-size: 10pt; color: #475569; font-weight: bold; line-height: 1.6;">
+                SISTEM INFORMASI KEMARO<br>
+                (Katalog Barang Elektronik dan Manajemen Daftar Barang Ruangan)<br>
+                <strong>KANTOR OTORITAS JASA KEUANGAN PROVINSI SUMATERA SELATAN</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- HALAMAN-HALAMAN KATALOG GRID (5 Baris x 2 Item per Halaman = 5 Item per halaman) -->
+    {% for page_num, items in catalog_pages %}
+    <div class="page">
+        <!-- Banner Header Kuning Emas -->
+        <div class="page-header-box">
+            <div class="page-header-title">
+                KATALOG ASET KANTOR OJK PROVINSI SUMATERA SELATAN<br>
+                POSISI JUNI TAHUN 2026
+            </div>
+            <div class="page-number-box">{{ page_num }}</div>
+        </div>
+
+        <!-- Tabel Grid 5 Baris: Kolom 1 Info, Kolom 2 Foto, Kolom 3 Foto/Info, Kolom 4 Info/Foto -->
+        <table class="catalog-grid-table">
+            <tbody>
+                {% for row in items %}
+                <tr>
+                    <!-- Item Kiri: Info -->
+                    <td>
+                        <div class="info-cell">
+                            <div class="asset-title">{{ row.item1.name }}</div>
+                            {% if row.item1.brand or row.item1.model %}
+                            <div class="asset-subtitle">{{ row.item1.brand or '' }} {{ row.item1.model or '' }}</div>
+                            {% endif %}
+                            <div class="asset-year">{{ row.item1.acquisition_year or '2026' }}</div>
+                            <div class="asset-qty">Jumlah: {{ row.item1.total_qty or 1 }}</div>
+                        </div>
+                    </td>
+
+                    <!-- Item Kiri: Foto -->
+                    <td class="image-cell">
+                        {% if row.item1.photo_filename %}
+                        <img src="{{ url_for('static', filename='uploads/' + row.item1.photo_filename) }}" alt="{{ row.item1.name }}">
+                        {% elif row.item1.qr_code_path %}
+                        <img src="{{ url_for('static', filename=row.item1.qr_code_path) }}" alt="QR {{ row.item1.asset_code }}" style="max-height: 3.2cm;">
+                        <div style="font-size: 7pt; color: #64748b; font-weight: bold; margin-top: 2px;">{{ row.item1.asset_code }}</div>
+                        {% else %}
+                        <div class="no-photo-placeholder">FOTO BELUM TERSEDIA</div>
+                        {% endif %}
+                    </td>
+
+                    <!-- Item Kanan: Foto (Sesuai Layout Selang-Seling Template Lampiran) -->
+                    {% if row.item2 %}
+                    <td class="image-cell">
+                        {% if row.item2.photo_filename %}
+                        <img src="{{ url_for('static', filename='uploads/' + row.item2.photo_filename) }}" alt="{{ row.item2.name }}">
+                        {% elif row.item2.qr_code_path %}
+                        <img src="{{ url_for('static', filename=row.item2.qr_code_path) }}" alt="QR {{ row.item2.asset_code }}" style="max-height: 3.2cm;">
+                        <div style="font-size: 7pt; color: #64748b; font-weight: bold; margin-top: 2px;">{{ row.item2.asset_code }}</div>
+                        {% else %}
+                        <div class="no-photo-placeholder">FOTO BELUM TERSEDIA</div>
+                        {% endif %}
+                    </td>
+
+                    <!-- Item Kanan: Info -->
+                    <td>
+                        <div class="info-cell">
+                            <div class="asset-title">{{ row.item2.name }}</div>
+                            {% if row.item2.brand or row.item2.model %}
+                            <div class="asset-subtitle">{{ row.item2.brand or '' }} {{ row.item2.model or '' }}</div>
+                            {% endif %}
+                            <div class="asset-year">{{ row.item2.acquisition_year or '2026' }}</div>
+                            <div class="asset-qty">Jumlah: {{ row.item2.total_qty or 1 }}</div>
+                        </div>
+                    </td>
+                    {% else %}
+                    <!-- Placeholder Kosong Jika Baris Terakhir Ganjil -->
+                    <td></td>
+                    <td></td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+
+</body>
+</html>

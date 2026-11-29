@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Label QR Code - {{ asset.asset_code }}</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+        .btn-print {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        /* Desain Stiker Label Standar 7cm x 4cm */
+        .sticker-label {
+            width: 7.2cm;
+            height: 4.2cm;
+            background: #ffffff;
+            border: 1.5px solid #1e293b;
+            border-radius: 6px;
+            padding: 6px 8px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .header-instansi {
+            border-bottom: 1.5px solid #0f172a;
+            padding-bottom: 2px;
+            text-align: center;
+        }
+        .instansi-title {
+            font-size: 8pt;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0;
+        }
+        .instansi-sub {
+            font-size: 6pt;
+            margin: 0;
+            color: #475569;
+        }
+
+        .body-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 3px;
+            flex-grow: 1;
+        }
+
+        .qr-wrapper {
+            width: 2.2cm;
+            height: 2.2cm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .qr-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .asset-info {
+            flex-grow: 1;
+            font-size: 7.5pt;
+            line-height: 1.25;
+            color: #0f172a;
+        }
+        .asset-name {
+            font-weight: 800;
+            font-size: 8.5pt;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 4cm;
+        }
+        .asset-code {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            font-size: 8.5pt;
+            color: #1e3a8a;
+            margin-bottom: 2px;
+        }
+        .info-row {
+            margin: 1px 0;
+            font-size: 6.8pt;
+        }
+
+        .footer-tag {
+            border-top: 1px dashed #94a3b8;
+            padding-top: 2px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 6pt;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .controls {
+                display: none !important;
+            }
+            .sticker-label {
+                box-shadow: none;
+                margin: 0;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <button onclick="window.print()" class="btn-print">Cetak Stiker Label</button>
+    </div>
+
+    <div class="sticker-label">
+        <div class="header-instansi">
+            <h1 class="instansi-title">KOJK PROVINSI SUMATERA SELATAN</h1>
+            <p class="instansi-sub">KEMARO – INVENTARIS BARANG ELEKTRONIK & DBR</p>
+        </div>
+
+        <div class="body-content">
+            <div class="qr-wrapper">
+                {% if asset.qr_code_path %}
+                <img src="{{ url_for('static', filename=asset.qr_code_path) }}" alt="QR" class="qr-img">
+                {% endif %}
+            </div>
+
+            <div class="asset-info">
+                <div class="asset-code">{{ asset.asset_code }}</div>
+                <div class="asset-name" title="{{ asset.name }}">{{ asset.name }}</div>
+                <div class="info-row"><strong>Ruangan:</strong> {{ asset.room_code or '-' }} ({{ asset.room_name or 'Transit' }})</div>
+                <div class="info-row"><strong>Merk/Tipe:</strong> {{ asset.brand or '-' }} {{ asset.model or '' }}</div>
+                <div class="info-row"><strong>Th. Perolehan:</strong> {{ asset.acquisition_year or '-' }} • <strong>NUP:</strong> {{ asset.nup or 1 }}</div>
+            </div>
+        </div>
+
+        <div class="footer-tag">
+            <span>DILARANG MELEPAS/MERUSAK STIKER INI</span>
+            <span>KEMARO QR</span>
+        </div>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,311 @@
+{% extends 'base.html' %}
+{% block title %}Master Data - KEMARO{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                <i class="ph ph-database text-blue-600 dark:text-blue-400"></i> Master Data KEMARO
+            </h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kelola data hierarki lokasi (Gedung, Lantai, Ruangan), Kategori & Klasifikasi, serta Pengguna Ruangan (PIC).</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{{ url_for('room_add') }}" class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
+                <i class="ph ph-plus-circle text-base"></i> Tambah Ruangan Baru
+            </a>
+        </div>
+    </div>
+
+    <!-- Tabs Navigasi Master Data -->
+    <div class="border-b border-slate-200 dark:border-slate-800">
+        <nav class="flex space-x-6 text-sm font-semibold">
+            <a href="{{ url_for('master_data', tab='lokasi') }}" class="pb-3 border-b-2 flex items-center gap-1.5 {% if active_tab == 'lokasi' %}border-blue-600 text-blue-600 dark:text-blue-400{% else %}border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200{% endif %}">
+                <i class="ph ph-buildings"></i> Gedung, Lantai, Ruangan
+            </a>
+            <a href="{{ url_for('master_data', tab='kategori') }}" class="pb-3 border-b-2 flex items-center gap-1.5 {% if active_tab == 'kategori' %}border-blue-600 text-blue-600 dark:text-blue-400{% else %}border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200{% endif %}">
+                <i class="ph ph-tag"></i> Kategori & Klasifikasi
+            </a>
+            <a href="{{ url_for('master_data', tab='pengguna') }}" class="pb-3 border-b-2 flex items-center gap-1.5 {% if active_tab == 'pengguna' %}border-blue-600 text-blue-600 dark:text-blue-400{% else %}border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200{% endif %}">
+                <i class="ph ph-users"></i> Pengguna Ruangan (PIC)
+            </a>
+        </nav>
+    </div>
+
+    <!-- Toolbar Pencarian Master Data -->
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm">
+        <form method="GET" action="{{ url_for('master_data') }}" class="flex flex-col sm:flex-row items-center gap-3">
+            <input type="hidden" name="tab" value="{{ active_tab }}">
+            <div class="relative flex-1 w-full">
+                <input type="text" name="q" value="{{ request.args.get('q', '') }}" 
+                       placeholder="Cari data pada tab {{ active_tab }}..." 
+                       class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+                <i class="ph ph-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2 px-4 rounded-xl transition">
+                    Cari Data
+                </button>
+                {% if request.args.get('q') %}
+                <a href="{{ url_for('master_data', tab=active_tab) }}" class="p-2 border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl" title="Reset">
+                    <i class="ph ph-arrow-counter-clockwise text-base"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    {% if active_tab == 'lokasi' %}
+    <!-- Tab 1: Gedung, Lantai, Ruangan -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50/70 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+            <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm flex items-center gap-2">
+                <i class="ph ph-door text-blue-600 dark:text-blue-400"></i> Daftar Lokasi & Ruangan DBR
+            </h3>
+            <span class="text-xs bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold px-2.5 py-0.5 rounded-full">{{ pagination.total_items }} Ruangan</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 uppercase font-semibold text-[11px] border-b border-slate-200 dark:border-slate-800">
+                        <th class="py-3 px-4">Gedung</th>
+                        <th class="py-3 px-4">Lantai</th>
+                        <th class="py-3 px-4">Kode Ruangan</th>
+                        <th class="py-3 px-4">Nama Ruangan</th>
+                        <th class="py-3 px-4">Penanggung Jawab (PIC)</th>
+                        <th class="py-3 px-4 text-center">Jumlah Barang</th>
+                        <th class="py-3 px-4 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    {% for r in rooms %}
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+                        <td class="py-3 px-4 font-bold text-slate-800 dark:text-slate-200">{{ r.building or '-' }}</td>
+                        <td class="py-3 px-4 text-slate-600 dark:text-slate-400">{{ r.floor or '-' }}</td>
+                        <td class="py-3 px-4">
+                            <span class="font-mono bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded font-bold">{{ r.code }}</span>
+                        </td>
+                        <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">{{ r.name }}</td>
+                        <td class="py-3 px-4">
+                            <div class="font-medium text-slate-800 dark:text-slate-200">{{ r.pic_name or 'Belum ditentukan' }}</div>
+                            <div class="text-[10px] text-slate-400">NIP: {{ r.pic_nip or '-' }}</div>
+                        </td>
+                        <td class="py-3 px-4 text-center font-bold text-slate-700 dark:text-slate-300">{{ r.total_items }} item</td>
+                        <td class="py-3 px-4 text-center">
+                            <a href="{{ url_for('dbr_detail', room_id=r.id) }}" class="text-blue-600 dark:text-blue-400 hover:underline font-bold text-xs">Lihat DBR</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="py-12 text-center text-slate-400">Belum ada data ruangan atau tidak ditemukan sesuai pencarian.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Bar (Navigasi Per 10 Halaman) -->
+        {% if pagination.total_pages > 1 %}
+        <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div class="text-slate-500 dark:text-slate-400">
+                Halaman <strong class="text-slate-900 dark:text-white font-semibold">{{ pagination.page }}</strong> dari <strong class="text-slate-900 dark:text-white font-semibold">{{ pagination.total_pages }}</strong> (Total {{ pagination.total_items }} Ruangan)
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <!-- Tombol First Page -->
+                <a href="{{ url_for('master_data', tab=active_tab, page=1, q=request.args.get('q', '')) }}" 
+                   class="px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 font-medium {% if pagination.page == 1 %}pointer-events-none opacity-40{% endif %}" title="Halaman Pertama">
+                    <i class="ph ph-caret-double-left"></i>
+                </a>
+
+                <!-- Tombol Sebelumnya (Prev) -->
+                <a href="{{ url_for('master_data', tab=active_tab, page=pagination.prev_page, q=request.args.get('q', '')) }}" 
+                   class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 font-medium flex items-center gap-1 {% if not pagination.has_prev %}pointer-events-none opacity-40{% endif %}">
+                    <i class="ph ph-caret-left"></i> Prev
+                </a>
+
+                <!-- Angka Halaman Sekitar -->
+                {% set start_p = [pagination.page - 2, 1]|max %}
+                {% set end_p = [pagination.page + 2, pagination.total_pages]|min %}
+                
+                {% for p in range(start_p, end_p + 1) %}
+                <a href="{{ url_for('master_data', tab=active_tab, page=p, q=request.args.get('q', '')) }}" 
+                   class="px-3 py-1.5 rounded-lg font-bold border transition {% if p == pagination.page %}bg-blue-600 text-white border-blue-600 shadow-sm{% else %}bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700{% endif %}">
+                    {{ p }}
+                </a>
+                {% endfor %}
+
+                <!-- Tombol Berikutnya (Next) -->
+                <a href="{{ url_for('master_data', tab=active_tab, page=pagination.next_page, q=request.args.get('q', '')) }}" 
+                   class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 font-medium flex items-center gap-1 {% if not pagination.has_next %}pointer-events-none opacity-40{% endif %}">
+                    Next <i class="ph ph-caret-right"></i>
+                </a>
+
+                <!-- Tombol Last Page -->
+                <a href="{{ url_for('master_data', tab=active_tab, page=pagination.total_pages, q=request.args.get('q', '')) }}" 
+                   class="px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 font-medium {% if pagination.page == pagination.total_pages %}pointer-events-none opacity-40{% endif %}" title="Halaman Terakhir">
+                    <i class="ph ph-caret-double-right"></i>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% elif active_tab == 'kategori' %}
+    <!-- Tab 2: Kategori & Klasifikasi -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50/70 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+            <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm flex items-center gap-2">
+                <i class="ph ph-tag text-blue-600 dark:text-blue-400"></i> Klasifikasi Golongan & Kategori Barang
+            </h3>
+            <span class="text-xs bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-bold px-2.5 py-0.5 rounded-full">{{ pagination.total_items }} Kategori</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 uppercase font-semibold text-[11px] border-b border-slate-200 dark:border-slate-800">
+                        <th class="py-3 px-4">Kode Kategori</th>
+                        <th class="py-3 px-4">Nama Kelompok Kategori</th>
+                        <th class="py-3 px-4">Deskripsi / Contoh Barang</th>
+                        <th class="py-3 px-4 text-center">Jumlah Aset Terkait</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    {% for c in categories %}
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+                        <td class="py-3 px-4 font-mono font-bold text-blue-700 dark:text-blue-300">{{ c.code }}</td>
+                        <td class="py-3 px-4 font-bold text-slate-900 dark:text-white">{{ c.name }}</td>
+                        <td class="py-3 px-4 text-slate-600 dark:text-slate-400">{{ c.description or '-' }}</td>
+                        <td class="py-3 px-4 text-center font-bold text-slate-700 dark:text-slate-300">{{ c.total_assets or 0 }} aset</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="py-12 text-center text-slate-400">Belum ada data kategori atau tidak ditemukan sesuai pencarian.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Bar Tab Kategori -->
+        {% if pagination.total_pages > 1 %}
+        <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div class="text-slate-500 dark:text-slate-400">
+                Halaman <strong class="text-slate-900 dark:text-white font-semibold">{{ pagination.page }}</strong> dari <strong class="text-slate-900 dark:text-white font-semibold">{{ pagination.total_pages }}</strong> (Total {{ pagination.total_items }} Kategori)
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <a href="{{ url_for('master_data', tab=active_tab, page=1, q=request.args.get('q', '')) }}" 
+                   class="px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 font-medium {% if pagination.page == 1 %}pointer-events-none opacity-40{% endif %}">
+                    <i class="ph ph-caret-double-left"></i>
+                </a>
+                <a href="{{ url_for('master_data', tab=active_tab, page=pagination.prev_page, q=request.args.get('q', '')) }}" 
+                   class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 font-medium flex items-center gap-1 {% if not pagination.has_prev %}pointer-events-none opacity-40{% endif %}">
+                    <i class="ph ph-caret-left"></i> Prev
+                </a>
+                {% set start_p = [pagination.page - 2, 1]|max %}
+                {% set end_p = [pagination.page + 2, pagination.total_pages]|min %}
+                {% for p in range(start_p, end_p + 1) %}
+                <a href="{{ url_for('master_data', tab=active_tab, page=p, q=request.args.get('q', '')) }}" 
+                   class="px-3 py-1.5 rounded-lg font-bold border transition {% if p == pagination.page %}bg-blue-600 text-white border-blue-600 shadow-sm{% else %}bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700{% endif %}">
+                    {{ p }}
+                </a>
+                {% endfor %}
+                <a href="{{ url_for('master_data', tab=active_tab, page=pagination.next_page, q=request.args.get('q', '')) }}" 
+                   class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 font-medium flex items-center gap-1 {% if not pagination.has_next %}pointer-events-none opacity-40{% endif %}">
+                    Next <i class="ph ph-caret-right"></i>
+                </a>
+                <a href="{{ url_for('master_data', tab=active_tab, page=pagination.total_pages, q=request.args.get('q', '')) }}" 
+                   class="px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 font-medium {% if pagination.page == pagination.total_pages %}pointer-events-none opacity-40{% endif %}">
+                    <i class="ph ph-caret-double-right"></i>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% elif active_tab == 'pengguna' %}
+    <!-- Tab 3: Pengguna Ruangan / PIC -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50/70 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+            <h3 class="font-bold text-slate-800 dark:text-slate-100 text-sm flex items-center gap-2">
+                <i class="ph ph-users text-blue-600 dark:text-blue-400"></i> Daftar Penanggung Jawab Ruangan (PIC)
+            </h3>
+            <span class="text-xs bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-bold px-2.5 py-0.5 rounded-full">{{ pagination.total_items }} PIC Terdata</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 uppercase font-semibold text-[11px] border-b border-slate-200 dark:border-slate-800">
+                        <th class="py-3 px-4">Nama Lengkap PIC</th>
+                        <th class="py-3 px-4">NIP / Identitas</th>
+                        <th class="py-3 px-4">Ruangan Dikelola</th>
+                        <th class="py-3 px-4">Gedung / Lantai</th>
+                        <th class="py-3 px-4 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    {% for r in users_pic %}
+                    <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+                        <td class="py-3 px-4 font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center font-bold text-xs">
+                                {{ r.pic_name[:1] if r.pic_name else '?' }}
+                            </div>
+                            {{ r.pic_name or 'Belum Ditugaskan' }}
+                        </td>
+                        <td class="py-3 px-4 font-mono text-slate-600 dark:text-slate-400">{{ r.pic_nip or '-' }}</td>
+                        <td class="py-3 px-4 font-semibold text-blue-700 dark:text-blue-400">{{ r.name }} ({{ r.code }})</td>
+                        <td class="py-3 px-4 text-slate-600 dark:text-slate-400">{{ r.building or '-' }} / {{ r.floor or '-' }}</td>
+                        <td class="py-3 px-4 text-center">
+                            <a href="{{ url_for('dbr_detail', room_id=r.id) }}" class="text-blue-600 dark:text-blue-400 hover:underline font-bold text-xs">Detail DBR</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="py-12 text-center text-slate-400">Belum ada data PIC ruangan atau tidak ditemukan sesuai pencarian.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Bar Tab PIC Pengguna -->
+        {% if pagination.total_pages > 1 %}
+        <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <div class="text-slate-500 dark:text-slate-400">
+                Halaman <strong class="text-slate-900 dark:text-white font-semibold">{{ pagination.page }}</strong> dari <strong class="text-slate-900 dark:text-white font-semibold">{{ pagination.total_pages }}</strong> (Total {{ pagination.total_items }} PIC)
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <a href="{{ url_for('master_data', tab=active_tab, page=1, q=request.args.get('q', '')) }}" 
+                   class="px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 font-medium {% if pagination.page == 1 %}pointer-events-none opacity-40{% endif %}">
+                    <i class="ph ph-caret-double-left"></i>
+                </a>
+                <a href="{{ url_for('master_data', tab=active_tab, page=pagination.prev_page, q=request.args.get('q', '')) }}" 
+                   class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 font-medium flex items-center gap-1 {% if not pagination.has_prev %}pointer-events-none opacity-40{% endif %}">
+                    <i class="ph ph-caret-left"></i> Prev
+                </a>
+                {% set start_p = [pagination.page - 2, 1]|max %}
+                {% set end_p = [pagination.page + 2, pagination.total_pages]|min %}
+                {% for p in range(start_p, end_p + 1) %}
+                <a href="{{ url_for('master_data', tab=active_tab, page=p, q=request.args.get('q', '')) }}" 
+                   class="px-3 py-1.5 rounded-lg font-bold border transition {% if p == pagination.page %}bg-blue-600 text-white border-blue-600 shadow-sm{% else %}bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700{% endif %}">
+                    {{ p }}
+                </a>
+                {% endfor %}
+                <a href="{{ url_for('master_data', tab=active_tab, page=pagination.next_page, q=request.args.get('q', '')) }}" 
+                   class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 font-medium flex items-center gap-1 {% if not pagination.has_next %}pointer-events-none opacity-40{% endif %}">
+                    Next <i class="ph ph-caret-right"></i>
+                </a>
+                <a href="{{ url_for('master_data', tab=active_tab, page=pagination.total_pages, q=request.args.get('q', '')) }}" 
+                   class="px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 font-medium {% if pagination.page == pagination.total_pages %}pointer-events-none opacity-40{% endif %}">
+                    <i class="ph ph-caret-double-right"></i>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

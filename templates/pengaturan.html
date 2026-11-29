@@ -1,0 +1,427 @@
+{% extends 'base.html' %}
+{% block title %}Pengaturan Sistem - KEMARO{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <i class="ph ph-gear text-blue-600"></i> Pengaturan Sistem KEMARO
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">Konfigurasi hak akses (peran), riwayat audit perubahan barang, dan integritas validasi data.</p>
+        </div>
+    </div>
+
+    <!-- Tabs Navigasi Pengaturan -->
+    <div class="border-b border-slate-200">
+        <nav class="flex space-x-6 text-sm font-semibold">
+            <a href="{{ url_for('pengaturan', tab='peran') }}" class="pb-3 border-b-2 flex items-center gap-1.5 {% if active_tab == 'peran' %}border-blue-600 text-blue-600{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">
+                <i class="ph ph-shield-check"></i> Hak Akses (Peran)
+            </a>
+            <a href="{{ url_for('pengaturan', tab='riwayat') }}" class="pb-3 border-b-2 flex items-center gap-1.5 {% if active_tab == 'riwayat' %}border-blue-600 text-blue-600{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">
+                <i class="ph ph-clock-counter-clockwise"></i> Riwayat Perubahan (Audit Log)
+            </a>
+            <a href="{{ url_for('pengaturan', tab='validasi') }}" class="pb-3 border-b-2 flex items-center gap-1.5 {% if active_tab == 'validasi' %}border-blue-600 text-blue-600{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">
+                <i class="ph ph-check-square-offset"></i> Validasi Data & Integritas
+            </a>
+        </nav>
+    </div>
+
+    {% if active_tab == 'peran' %}
+    <!-- Tab 1: Hak Akses & Manajemen User -->
+    <div class="space-y-6">
+        <!-- Manajemen Akun Pengguna -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-slate-50/50">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <i class="ph ph-users-three text-blue-600 text-lg"></i> Daftar Pengguna Sistem & Hak Akses
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Kelola akun pengguna, peran otorisasi, status aktif, dan ubah password.</p>
+                </div>
+                {% if current_user and current_user.role == 'super_admin' %}
+                <button type="button" onclick="document.getElementById('modalAddUser').classList.remove('hidden')" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                    <i class="ph ph-user-plus text-base"></i> Tambah Pengguna Baru
+                </button>
+                {% endif %}
+            </div>
+
+            <!-- Tabel Pengguna -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 uppercase font-semibold text-[11px] border-b border-slate-200">
+                            <th class="py-3 px-4">Pengguna</th>
+                            <th class="py-3 px-4">NIP / Identitas</th>
+                            <th class="py-3 px-4">Hak Akses (Role)</th>
+                            <th class="py-3 px-4">Status</th>
+                            <th class="py-3 px-4">Login Terakhir</th>
+                            <th class="py-3 px-4 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for u in users_list %}
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="py-3.5 px-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {% if u.role == 'super_admin' %}bg-rose-100 text-rose-700{% elif u.role == 'pic_ruangan' %}bg-blue-100 text-blue-700{% else %}bg-purple-100 text-purple-700{% endif %}">
+                                        {{ u.username[:2].upper() }}
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                                            {{ u.fullname }}
+                                            {% if current_user and current_user.id == u.id %}
+                                            <span class="text-[10px] bg-blue-50 text-blue-600 font-semibold px-1.5 py-0.5 rounded border border-blue-200">Anda</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="text-[11px] text-slate-400 font-mono">@{{ u.username }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3.5 px-4 font-mono text-slate-600">
+                                {{ u.nip or '-' }}
+                            </td>
+                            <td class="py-3.5 px-4">
+                                {% if u.role == 'super_admin' %}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Super Admin
+                                </span>
+                                {% elif u.role == 'pic_ruangan' %}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> PIC Ruangan
+                                </span>
+                                {% elif u.role == 'auditor' %}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> Auditor
+                                </span>
+                                {% elif u.role == 'pimpinan' %}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Pimpinan
+                                </span>
+                                {% else %}
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">
+                                    {{ u.role }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3.5 px-4">
+                                {% if u.is_active == 1 %}
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Aktif
+                                </span>
+                                {% else %}
+                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400">
+                                    <span class="w-2 h-2 rounded-full bg-slate-300"></span> Nonaktif
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3.5 px-4 text-slate-500 text-[11px]">
+                                {{ u.last_login or 'Belum pernah' }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <!-- Tombol Edit -->
+                                    {% if current_user and (current_user.role == 'super_admin' or current_user.id == u.id) %}
+                                    <button type="button" 
+                                            onclick="openEditUserModal('{{ u.id }}', '{{ u.username }}', '{{ u.fullname|escape }}', '{{ u.nip or '' }}', '{{ u.role }}', {{ u.is_active }})"
+                                            class="p-1.5 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" title="Edit Pengguna">
+                                        <i class="ph ph-pencil-simple text-base"></i>
+                                    </button>
+                                    {% endif %}
+
+                                    {% if current_user and current_user.role == 'super_admin' and current_user.id != u.id %}
+                                    <!-- Toggle Status Aktif -->
+                                    <form method="POST" action="{{ url_for('user_toggle_status', user_id=u.id) }}" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin mengubah status aktif pengguna ini?')">
+                                        <button type="submit" class="p-1.5 text-slate-600 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition" title="{% if u.is_active == 1 %}Nonaktifkan Pengguna{% else %}Aktifkan Pengguna{% endif %}">
+                                            <i class="ph {% if u.is_active == 1 %}ph-power text-amber-600{% else %}ph-check-circle text-emerald-600{% endif %} text-base"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Hapus Pengguna -->
+                                    <form method="POST" action="{{ url_for('user_delete', user_id=u.id) }}" class="inline" onsubmit="return confirm('Hapus permanen akun {{ u.username }}? Tindakan ini tidak dapat dibatalkan.')">
+                                        <button type="submit" class="p-1.5 text-slate-600 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Hapus Pengguna">
+                                            <i class="ph ph-trash text-base"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Matriks Hak Akses Pengguna -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-4">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Matriks Hak Akses Pengguna (Role-Based Access)</h3>
+                <p class="text-xs text-slate-500 mt-1">Panduan otorisasi dan hak fungsional dalam sistem KEMARO.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                        <h4 class="font-bold text-slate-900 text-sm">Super Admin</h4>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Hak penuh untuk input aset, import excel, mutasi, hapus, manajemen user & QR Code.</p>
+                    <div class="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-1 rounded">Akses: Penuh (All Features)</div>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                        <h4 class="font-bold text-slate-900 text-sm">PIC Ruangan</h4>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Memverifikasi DBR ruangan masing-masing, update kondisi, dan pelaporan fisik aset.</p>
+                    <div class="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded">Akses: DBR & Laporan Kondisi</div>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                        <h4 class="font-bold text-slate-900 text-sm">Auditor</h4>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Pemeriksaan audit log, opname berkala, dan monitoring kepatuhan penatausahaan.</p>
+                    <div class="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2 py-1 rounded">Akses: Audit Trail & Opname</div>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                        <h4 class="font-bold text-slate-900 text-sm">Pimpinan</h4>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Melihat ringkasan eksekutif dashboard statistik, cetak katalog dan rekap laporan DBR.</p>
+                    <div class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-1 rounded">Akses: Executive Dashboard & Laporan</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Pengguna -->
+    <div id="modalAddUser" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                    <i class="ph ph-user-plus text-blue-600 text-lg"></i> Tambah Pengguna Baru
+                </h3>
+                <button type="button" onclick="document.getElementById('modalAddUser').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                    <i class="ph ph-x text-lg"></i>
+                </button>
+            </div>
+            <form method="POST" action="{{ url_for('user_create') }}" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Username <span class="text-rose-500">*</span></label>
+                    <input type="text" name="username" required placeholder="misal: ahmad_pic" class="w-full text-xs rounded-xl border-slate-300 focus:ring-blue-500 focus:border-blue-500 p-2.5 border">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
+                    <input type="text" name="fullname" required placeholder="misal: Ahmad Dahlan, S.Kom" class="w-full text-xs rounded-xl border-slate-300 focus:ring-blue-500 focus:border-blue-500 p-2.5 border">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">NIP (Nomor Induk Pegawai)</label>
+                    <input type="text" name="nip" placeholder="misal: 199501012022011002" class="w-full text-xs rounded-xl border-slate-300 focus:ring-blue-500 focus:border-blue-500 p-2.5 border">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Hak Akses / Peran</label>
+                        <select name="role" class="w-full text-xs rounded-xl border-slate-300 focus:ring-blue-500 focus:border-blue-500 p-2.5 border bg-white">
+                            <option value="pic_ruangan">PIC Ruangan</option>
+                            <option value="super_admin">Super Admin</option>
+                            <option value="auditor">Auditor</option>
+                            <option value="pimpinan">Pimpinan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status Akun</label>
+                        <select name="is_active" class="w-full text-xs rounded-xl border-slate-300 focus:ring-blue-500 focus:border-blue-500 p-2.5 border bg-white">
+                            <option value="1">Aktif</option>
+                            <option value="0">Nonaktif</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password Awal <span class="text-rose-500">*</span></label>
+                    <input type="password" name="password" required placeholder="Minimal 6 karakter" class="w-full text-xs rounded-xl border-slate-300 focus:ring-blue-500 focus:border-blue-500 p-2.5 border">
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                    <button type="button" onclick="document.getElementById('modalAddUser').classList.add('hidden')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Batal</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition">Simpan Pengguna</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Edit Pengguna -->
+    <div id="modalEditUser" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                    <i class="ph ph-pencil-simple text-blue-600 text-lg"></i> Edit Data Pengguna
+                </h3>
+                <button type="button" onclick="document.getElementById('modalEditUser').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                    <i class="ph ph-x text-lg"></i>
+                </button>
+            </div>
+            <form id="formEditUser" method="POST" action="" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+                    <input type="text" id="editUsername" disabled class="w-full text-xs rounded-xl border-slate-200 bg-slate-100 text-slate-500 p-2.5 border">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-rose-500">*</span></label>
+                    <input type="text" name="fullname" id="editFullname" required class="w-full text-xs rounded-xl border-slate-300 focus:ring-blue-500 focus:border-blue-500 p-2.5 border">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">NIP (Nomor Induk Pegawai)</label>
+                    <input type="text" name="nip" id="editNip" class="w-full text-xs rounded-xl border-slate-300 focus:ring-blue-500 focus:border-blue-500 p-2.5 border">
+                </div>
+                
+                {% if current_user and current_user.role == 'super_admin' %}
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Hak Akses / Peran</label>
+                        <select name="role" id="editRole" class="w-full text-xs rounded-xl border-slate-300 focus:ring-blue-500 focus:border-blue-500 p-2.5 border bg-white">
+                            <option value="pic_ruangan">PIC Ruangan</option>
+                            <option value="super_admin">Super Admin</option>
+                            <option value="auditor">Auditor</option>
+                            <option value="pimpinan">Pimpinan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status Akun</label>
+                        <select name="is_active" id="editIsActive" class="w-full text-xs rounded-xl border-slate-300 focus:ring-blue-500 focus:border-blue-500 p-2.5 border bg-white">
+                            <option value="1">Aktif</option>
+                            <option value="0">Nonaktif</option>
+                        </select>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Ganti Password</label>
+                    <input type="password" name="password" placeholder="Kosongkan jika tidak ingin mengubah password" class="w-full text-xs rounded-xl border-slate-300 focus:ring-blue-500 focus:border-blue-500 p-2.5 border">
+                    <p class="text-[10px] text-slate-400 mt-1">Isi hanya jika ingin mereset password akun ini.</p>
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                    <button type="button" onclick="document.getElementById('modalEditUser').classList.add('hidden')" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Batal</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition">Perbarui Pengguna</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    function openEditUserModal(id, username, fullname, nip, role, isActive) {
+        document.getElementById('formEditUser').action = '/users/' + id + '/edit';
+        document.getElementById('editUsername').value = username;
+        document.getElementById('editFullname').value = fullname;
+        document.getElementById('editNip').value = nip;
+        
+        const roleSelect = document.getElementById('editRole');
+        if (roleSelect) {
+            roleSelect.value = role;
+        }
+        
+        const activeSelect = document.getElementById('editIsActive');
+        if (activeSelect) {
+            activeSelect.value = isActive ? '1' : '0';
+        }
+
+        document.getElementById('modalEditUser').classList.remove('hidden');
+    }
+    </script>
+
+    {% elif active_tab == 'riwayat' %}
+    <!-- Tab 2: Riwayat Perubahan (Audit Trail) -->
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50/70 border-b border-slate-200 flex justify-between items-center">
+            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                <i class="ph ph-clock-counter-clockwise text-blue-600"></i> Log Riwayat Perubahan & Mutasi Barang
+            </h3>
+            <span class="text-xs bg-slate-200 text-slate-700 font-bold px-2 py-0.5 rounded-full">{{ history|length }} Catatan</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-500 uppercase font-semibold text-[11px] border-b border-slate-200">
+                        <th class="py-3 px-4">Waktu</th>
+                        <th class="py-3 px-4">Kode Aset</th>
+                        <th class="py-3 px-4">Nama Barang</th>
+                        <th class="py-3 px-4">Aksi / Perubahan</th>
+                        <th class="py-3 px-4">Kondisi (Lama -> Baru)</th>
+                        <th class="py-3 px-4">Petugas</th>
+                        <th class="py-3 px-4">Catatan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for h in history %}
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4 font-mono text-slate-500">{{ h.timestamp }}</td>
+                        <td class="py-3 px-4 font-mono font-bold text-blue-700">{{ h.asset_code }}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-900">{{ h.asset_name }}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-700">
+                                {{ h.action_type }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-slate-600">
+                            {{ h.previous_condition or '-' }} &rarr; <strong>{{ h.new_condition or '-' }}</strong>
+                        </td>
+                        <td class="py-3 px-4 text-slate-700 font-medium">{{ h.recorded_by }}</td>
+                        <td class="py-3 px-4 text-slate-500 italic">{{ h.notes or '-' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="py-8 text-center text-slate-400">Belum ada riwayat aktivitas mutasi atau perubahan yang tercatat.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% elif active_tab == 'validasi' %}
+    <!-- Tab 3: Validasi Data -->
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-6">
+        <div>
+            <h3 class="text-base font-bold text-slate-900">Pemeriksaan Integritas & Validasi Data KEMARO</h3>
+            <p class="text-xs text-slate-500 mt-1">Pengecekan konsistensi nomor SAP, kelengkapan QR Code, dan barang tanpa ruangan.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50">
+                <div class="flex items-center gap-2 text-emerald-700 font-bold text-xs uppercase mb-1">
+                    <i class="ph ph-check-circle text-base"></i> Aset Teregistrasi
+                </div>
+                <div class="text-2xl font-black text-emerald-900">{{ validation.total_assets }}</div>
+                <div class="text-[11px] text-slate-500 mt-1">Data valid dalam katalog</div>
+            </div>
+
+            <div class="p-4 rounded-xl border {% if validation.without_room > 0 %}border-amber-200 bg-amber-50/50{% else %}border-slate-200 bg-slate-50{% endif %}">
+                <div class="flex items-center gap-2 {% if validation.without_room > 0 %}text-amber-700{% else %}text-slate-600{% endif %} font-bold text-xs uppercase mb-1">
+                    <i class="ph ph-warning-circle text-base"></i> Tanpa Ruangan (DBR)
+                </div>
+                <div class="text-2xl font-black {% if validation.without_room > 0 %}text-amber-900{% else %}text-slate-800{% endif %}">
+                    {{ validation.without_room }}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-1">Aset belum dialokasikan ke DBR</div>
+            </div>
+
+            <div class="p-4 rounded-xl border {% if validation.broken_assets > 0 %}border-red-200 bg-red-50/50{% else %}border-slate-200 bg-slate-50{% endif %}">
+                <div class="flex items-center gap-2 {% if validation.broken_assets > 0 %}text-red-700{% else %}text-slate-600{% endif %} font-bold text-xs uppercase mb-1">
+                    <i class="ph ph-wrench text-base"></i> Kondisi Rusak
+                </div>
+                <div class="text-2xl font-black {% if validation.broken_assets > 0 %}text-red-900{% else %}text-slate-800{% endif %}">
+                    {{ validation.broken_assets }}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-1">Memerlukan pemeliharaan / perbaikan</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

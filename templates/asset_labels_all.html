@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Cetak Lembar Stiker QR Code Massal (A4 Grid)</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f8fafc;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .btn-print {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Lembar A4 Grid Stiker */
+        .sheet-a4 {
+            width: 21cm;
+            min-height: 29.7cm;
+            padding: 1cm 0.8cm;
+            margin: 0 auto;
+            background: white;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: repeat(2, 9.3cm);
+            grid-auto-rows: 4.8cm;
+            gap: 0.5cm 0.6cm;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .sticker-card {
+            border: 1.5px solid #0f172a;
+            border-radius: 6px;
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            page-break-inside: avoid;
+            background: white;
+        }
+
+        .header-instansi {
+            border-bottom: 1.2px solid #0f172a;
+            padding-bottom: 2px;
+            text-align: center;
+        }
+        .instansi-title {
+            font-size: 8pt;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin: 0;
+        }
+        .instansi-sub {
+            font-size: 6pt;
+            color: #475569;
+            margin: 0;
+        }
+
+        .body-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 3px;
+            flex-grow: 1;
+        }
+
+        .qr-wrapper {
+            width: 2.3cm;
+            height: 2.3cm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .qr-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .asset-info {
+            flex-grow: 1;
+            font-size: 7.5pt;
+            line-height: 1.25;
+            color: #0f172a;
+        }
+        .asset-name {
+            font-weight: 800;
+            font-size: 8.5pt;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 5.5cm;
+        }
+        .asset-code {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            font-size: 8.5pt;
+            color: #1e3a8a;
+            margin-bottom: 2px;
+        }
+        .info-row {
+            margin: 1px 0;
+            font-size: 7pt;
+        }
+
+        .footer-tag {
+            border-top: 1px dashed #94a3b8;
+            padding-top: 2px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 6pt;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .controls {
+                display: none !important;
+            }
+            .sheet-a4 {
+                box-shadow: none;
+                margin: 0;
+                padding: 0.8cm;
+                width: 100%;
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <button onclick="window.print()" class="btn-print">Cetak Seluruh Lembar Stiker (A4)</button>
+    </div>
+
+    <div class="sheet-a4">
+        {% for asset in assets %}
+        <div class="sticker-card">
+            <div class="header-instansi">
+                <h1 class="instansi-title">KOJK PROVINSI SUMATERA SELATAN</h1>
+                <p class="instansi-sub">KEMARO – INVENTARIS ELEKTRONIK & DBR</p>
+            </div>
+
+            <div class="body-content">
+                <div class="qr-wrapper">
+                    {% if asset.qr_code_path %}
+                    <img src="{{ url_for('static', filename=asset.qr_code_path) }}" alt="QR" class="qr-img">
+                    {% endif %}
+                </div>
+
+                <div class="asset-info">
+                    <div class="asset-code">{{ asset.asset_code }}</div>
+                    <div class="asset-name" title="{{ asset.name }}">{{ asset.name }}</div>
+                    <div class="info-row"><strong>Ruangan:</strong> {{ asset.room_code or '-' }} ({{ asset.room_name or 'Transit' }})</div>
+                    <div class="info-row"><strong>Merk/Tipe:</strong> {{ asset.brand or '-' }} {{ asset.model or '' }}</div>
+                    <div class="info-row"><strong>Th. Perolehan:</strong> {{ asset.acquisition_year or '-' }} • <strong>NUP:</strong> {{ asset.nup or 1 }}</div>
+                </div>
+            </div>
+
+            <div class="footer-tag">
+                <span>DILARANG MELEPAS/MERUSAK STIKER INI</span>
+                <span>SIM-ASET QR</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</body>
+</html>

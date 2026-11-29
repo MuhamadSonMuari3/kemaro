@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - KEMARO KOJK Provinsi Sumatera Selatan</title>
+    
+    <!-- Script Anti-Flicker Deteksi Tema -->
+    <script>
+        if (localStorage.getItem('kemaro-theme') === 'dark' || (!('kemaro-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col justify-center items-center p-4 antialiased transition-colors duration-200">
+
+    <!-- Tombol Ganti Tema di Pojok Kanan Atas -->
+    <div class="fixed top-5 right-5 z-50">
+        <button onclick="toggleTheme()" class="p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md hover:scale-105 transition text-slate-600 dark:text-amber-400" title="Ubah Tema">
+            <i id="theme-icon" class="ph ph-moon text-xl"></i>
+        </button>
+    </div>
+
+    <div class="w-full max-w-md space-y-6">
+
+        <!-- Logo & Header Brand -->
+        <div class="text-center space-y-3">
+            <div class="inline-block p-3 bg-white dark:bg-slate-900 rounded-3xl shadow-md border border-slate-200/80 dark:border-slate-800">
+                <img src="{{ url_for('static', filename='images/logo_ojk.png') }}" alt="Logo OJK" class="h-16 w-auto mx-auto object-contain">
+            </div>
+            <div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-400 text-xs font-bold border border-red-200 dark:border-red-800/80 mb-2">
+                    <i class="ph ph-shield-check"></i> KOJK Provinsi Sumatera Selatan
+                </div>
+                <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">KEMARO</h1>
+                <p class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 max-w-xs mx-auto mt-0.5">
+                    Katalog Barang Elektronik dan Manajemen Daftar Barang Ruangan
+                </p>
+            </div>
+        </div>
+
+        <!-- Kartu Formulir Login -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/50 dark:shadow-none space-y-6">
+            
+            <div class="border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="ph ph-lock-key text-blue-600 dark:text-blue-400"></i> Masuk ke Sistem
+                </h2>
+                <p class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Gunakan akun admin atau PIC ruangan yang telah terdaftar.</p>
+            </div>
+
+            <!-- Notifikasi Pesan Flash -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="p-3.5 rounded-xl border flex items-center justify-between text-xs font-medium {% if category == 'success' %}bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300{% elif category == 'danger' %}bg-red-50 dark:bg-red-950/60 border-red-200 dark:border-red-800 text-red-800 dark:text-red-300{% else %}bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300{% endif %}">
+                            <div class="flex items-center gap-2">
+                                <i class="ph {% if category == 'success' %}ph-check-circle{% elif category == 'danger' %}ph-warning-circle{% else %}ph-info{% endif %} text-base shrink-0"></i>
+                                <span>{{ message }}</span>
+                            </div>
+                            <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white">
+                                <i class="ph ph-x"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}" class="space-y-4">
+                
+                <!-- Input Username -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Username</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i class="ph ph-user text-lg"></i>
+                        </div>
+                        <input type="text" name="username" required autofocus placeholder="Masukkan username"
+                               class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                    </div>
+                </div>
+
+                <!-- Input Password -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Kata Sandi</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i class="ph ph-key text-lg"></i>
+                        </div>
+                        <input type="password" name="password" id="passwordField" required placeholder="Masukkan kata sandi"
+                               class="w-full pl-10 pr-10 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                        <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                            <i id="eyeIcon" class="ph ph-eye text-base"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Box Demo Credentials Khusus User Admin -->
+                <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-900/50 text-[11px] text-blue-900 dark:text-blue-300 space-y-1">
+                    <div class="font-bold flex items-center gap-1.5">
+                        <i class="ph ph-info text-blue-600 dark:text-blue-400 text-sm"></i> Kredensial Administrator Default:
+                    </div>
+                    <div class="pl-4 font-mono text-slate-600 dark:text-slate-400">
+                        Username: <strong class="text-slate-900 dark:text-white">atul</strong> &bull; Password: <strong class="text-slate-900 dark:text-white">atul123</strong>
+                    </div>
+                </div>
+
+                <!-- Tombol Submit Login -->
+                <button type="submit" 
+                        class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md shadow-blue-600/30 hover:scale-[1.01] active:scale-[0.99] transition flex items-center justify-center gap-2">
+                    <i class="ph ph-sign-in text-base"></i>
+                    <span>Masuk ke Dashboard</span>
+                </button>
+
+            </form>
+        </div>
+
+        <!-- Footer Copyright -->
+        <p class="text-center text-[11px] text-slate-400 dark:text-slate-600">
+            &copy; 2026 KEMARO &bull; Kantor OJK Provinsi Sumatera Selatan
+        </p>
+
+    </div>
+
+    <!-- Script Kontrol Password & Dark Mode -->
+    <script>
+        function togglePasswordVisibility() {
+            const pass = document.getElementById('passwordField');
+            const eye = document.getElementById('eyeIcon');
+            if (pass.type === 'password') {
+                pass.type = 'text';
+                eye.className = 'ph ph-eye-slash text-base';
+            } else {
+                pass.type = 'password';
+                eye.className = 'ph ph-eye text-base';
+            }
+        }
+
+        function updateThemeIcon(isDark) {
+            const icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.className = isDark ? 'ph ph-sun text-xl text-yellow-400' : 'ph ph-moon text-xl text-slate-600';
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('kemaro-theme', 'light');
+                updateThemeIcon(false);
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('kemaro-theme', 'dark');
+                updateThemeIcon(true);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateThemeIcon(document.documentElement.classList.contains('dark'));
+        });
+    </script>
+</body>
+</html>

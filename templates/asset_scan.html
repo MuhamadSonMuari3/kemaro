@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Pindai / Scan QR Code Aset - Inventaris Cepat{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="text-center">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 mb-3 shadow-sm">
+            <i class="ph ph-scan text-3xl"></i>
+        </div>
+        <h1 class="text-2xl font-black text-slate-900 tracking-tight">Scanner QR Code Aset</h1>
+        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+            Arahkan kamera smartphone atau scanner barcode Anda ke label QR Code pada barang untuk membuka katalog & DBR secara instan.
+        </p>
+    </div>
+
+    <!-- Scanner Box Camera -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm text-center">
+        <!-- Area Video Scanner -->
+        <div class="relative w-full aspect-square max-w-sm mx-auto bg-slate-900 rounded-2xl overflow-hidden shadow-inner flex flex-col items-center justify-center text-white">
+            <div id="reader" class="w-full h-full"></div>
+            <div id="scanner-placeholder" class="p-6 text-center">
+                <i class="ph ph-camera text-5xl text-slate-500 mb-2 block"></i>
+                <p class="text-xs text-slate-300 font-medium">Kamera siap diaktifkan</p>
+                <button id="start-btn" onclick="startScanner()" class="mt-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2 px-4 rounded-xl shadow transition">
+                    Aktifkan Kamera
+                </button>
+            </div>
+        </div>
+
+        <div id="scan-result" class="mt-4 hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+            Kode Terdeteksi: <span id="detected-code" class="font-mono"></span>
+        </div>
+
+        <!-- Manual Code Input Option -->
+        <div class="mt-6 pt-5 border-t border-slate-100">
+            <p class="text-xs font-medium text-slate-600 mb-2">Atau masukkan Kode Aset / Scan dengan Handheld Barcode Scanner:</p>
+            <form action="{{ url_for('asset_scan_lookup') }}" method="POST" class="flex gap-2 max-w-sm mx-auto">
+                <input type="text" name="asset_code" required placeholder="Contoh: AST-ELK-2026-001" class="flex-grow px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none uppercase font-mono">
+                <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl transition">
+                    Cari Aset
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Keuntungan QR Code DBR -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="bg-white p-4 rounded-xl border border-slate-200/80">
+            <i class="ph ph-lightning text-blue-600 text-lg mb-1 block"></i>
+            <h4 class="font-bold text-slate-800">Verifikasi Cepat</h4>
+            <p class="text-slate-500 text-[11px] mt-0.5">Koreksi fisik barang dengan lembar DBR tanpa input manual.</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200/80">
+            <i class="ph ph-clock-counter-clockwise text-indigo-600 text-lg mb-1 block"></i>
+            <h4 class="font-bold text-slate-800">Catat Mutasi Langsung</h4>
+            <p class="text-slate-500 text-[11px] mt-0.5">Pindahkan ruangan dan update kondisi langsung di lokasi fisik.</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200/80">
+            <i class="ph ph-shield-check text-emerald-600 text-lg mb-1 block"></i>
+            <h4 class="font-bold text-slate-800">Cegah Duplikasi</h4>
+            <p class="text-slate-500 text-[11px] mt-0.5">Identitas tunggal (Unique NUP) mencegah barang hilang atau tertukar.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- HTML5-QRCode Library CDN -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script>
+    let html5QrCode = null;
+
+    function startScanner() {
+        document.getElementById('scanner-placeholder').classList.add('hidden');
+        html5QrCode = new Html5Qrcode("reader");
+        const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+        html5QrCode.start({ facingMode: "environment" }, config, onScanSuccess)
+        .catch(err => {
+            alert("Gagal mengakses kamera: " + err + ". Anda tetap bisa memasukkan kode secara manual di bawah.");
+            document.getElementById('scanner-placeholder').classList.remove('hidden');
+        });
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+        if (html5QrCode) {
+            html5QrCode.stop();
+        }
+        document.getElementById('scan-result').classList.remove('hidden');
+        document.getElementById('detected-code').innerText = decodedText;
+
+        // Jika QR adalah URL lengkap, arahkan langsung
+        if (decodedText.startsWith("http://") || decodedText.startsWith("https://")) {
+            window.location.href = decodedText;
+        } else {
+            // Jika hanya kode aset string
+            window.location.href = "/asset/lookup?code=" + encodeURIComponent(decodedText);
+        }
+    }
+</script>
+{% endblock %}

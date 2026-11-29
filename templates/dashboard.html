@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Digitalisasi DBR & Katalog Aset QR{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl shadow-blue-900/10">
+        <div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-blue-100 text-xs font-semibold backdrop-blur-sm mb-3">
+                <i class="ph ph-sparkle text-yellow-300"></i> Sistem Pengelolaan Terpadu Berbasis QR Code
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Optimalisasi DBR & Inventarisasi Aset</h1>
+            <p class="text-blue-100/90 text-sm mt-1 max-w-xl">
+                Tingkatkan akurasi stock opname barang, percepat verifikasi ruangan, dan cetak label QR Code barang secara otomatis.
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+            <a href="{{ url_for('asset_add') }}" class="inline-flex items-center gap-2 bg-white text-blue-700 hover:bg-blue-50 px-4 py-2.5 rounded-xl font-semibold text-sm shadow transition duration-150">
+                <i class="ph ph-plus-circle text-lg"></i> Tambah Aset
+            </a>
+            <a href="{{ url_for('asset_scan') }}" class="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-400 text-white px-4 py-2.5 rounded-xl font-semibold text-sm shadow transition duration-150">
+                <i class="ph ph-scan text-lg"></i> Scan QR Barang
+            </a>
+        </div>
+    </div>
+
+    <!-- Stat Summary Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Aset</p>
+                <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{{ stats.total_assets }}</p>
+                <span class="text-xs text-blue-600 font-medium">Terdaftar dalam sistem</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl">
+                <i class="ph ph-package"></i>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Ruangan (DBR)</p>
+                <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{{ stats.total_rooms }}</p>
+                <span class="text-xs text-indigo-600 font-medium">Titik sebaran aset</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl">
+                <i class="ph ph-door"></i>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Kondisi Baik</p>
+                <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">{{ stats.good_condition }}</p>
+                <span class="text-xs text-emerald-700 font-medium">Siap operasional</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">
+                <i class="ph ph-check-circle"></i>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Perlu Perhatian</p>
+                <p class="text-2xl sm:text-3xl font-extrabold text-amber-500 mt-1">{{ stats.broken_condition }}</p>
+                <span class="text-xs text-amber-700 font-medium">Rusak ringan / berat</span>
+            </div>
+            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">
+                <i class="ph ph-wrench"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Grid: Ruangan DBR & Aset Terbaru -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Kolom Kiri: Daftar Ruangan / Titik DBR (2 Cols) -->
+        <div class="lg:col-span-2 space-y-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="ph ph-door-open text-blue-600 text-lg"></i> Daftar Barang Ruangan (DBR)
+                        </h2>
+                        <p class="text-xs text-slate-500">Pilih ruangan untuk melihat lembar inventaris dan cetak DBR ber-QR</p>
+                    </div>
+                    <a href="{{ url_for('dbr_list') }}" class="text-xs text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1">
+                        Lihat Semua <i class="ph ph-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {% for room in rooms %}
+                    <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-blue-50/40 hover:border-blue-200 transition-all duration-150 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between">
+                                <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-white border text-blue-700">
+                                    {{ room.code }}
+                                </span>
+                                <span class="text-xs text-slate-500 font-medium">
+                                    {{ room.total_items }} Barang
+                                </span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 mt-2 text-sm">{{ room.name }}</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">{{ room.building }} - {{ room.floor }}</p>
+                            <p class="text-xs text-slate-600 mt-2 flex items-center gap-1">
+                                <i class="ph ph-user text-slate-400"></i> PIC: {{ room.pic_name or '-' }}
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-200/60 flex items-center justify-between">
+                            <a href="{{ url_for('dbr_detail', room_id=room.id) }}" class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                                Buka Lembar DBR <i class="ph ph-caret-right"></i>
+                            </a>
+                            <a href="{{ url_for('dbr_print', room_id=room.id) }}" target="_blank" title="Cetak DBR Resmi" class="text-slate-400 hover:text-slate-700">
+                                <i class="ph ph-printer text-base"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Tabel Aset Terbaru -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <i class="ph ph-clock-counter-clockwise text-blue-600 text-lg"></i> Aset Baru Didaftarkan
+                        </h2>
+                        <p class="text-xs text-slate-500">Pembaruan katalog barang terbaru yang siap ditempelkan QR</p>
+                    </div>
+                    <a href="{{ url_for('asset_list') }}" class="text-xs text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1">
+                        Katalog Lengkap <i class="ph ph-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-100 text-slate-500 font-medium">
+                                <th class="pb-2">Kode Aset</th>
+                                <th class="pb-2">Nama Barang</th>
+                                <th class="pb-2">Ruangan</th>
+                                <th class="pb-2">Kondisi</th>
+                                <th class="pb-2 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            {% for asset in recent_assets %}
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="py-2.5 font-mono font-semibold text-blue-700">{{ asset.asset_code }}</td>
+                                <td class="py-2.5">
+                                    <span class="font-bold text-slate-800 block">{{ asset.name }}</span>
+                                    <span class="text-slate-400 text-[11px]">{{ asset.brand or '-' }} {{ asset.model or '' }}</span>
+                                </td>
+                                <td class="py-2.5 text-slate-600">{{ asset.room_name or 'Belum Ditempatkan' }}</td>
+                                <td class="py-2.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold {% if asset.condition == 'Baik' %}bg-emerald-50 text-emerald-700{% elif asset.condition == 'Rusak Ringan' %}bg-amber-50 text-amber-700{% else %}bg-red-50 text-red-700{% endif %}">
+                                        {{ asset.condition }}
+                                    </span>
+                                </td>
+                                <td class="py-2.5 text-right">
+                                    <a href="{{ url_for('asset_detail', asset_id=asset.id) }}" class="text-blue-600 hover:text-blue-800 font-semibold mr-2">Detail</a>
+                                    <a href="{{ url_for('asset_print_label', asset_id=asset.id) }}" target="_blank" class="text-slate-500 hover:text-slate-800" title="Cetak QR"><i class="ph ph-qr-code text-sm"></i></a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kolom Kanan: Quick Action & Log Aktivitas (1 Col) -->
+        <div class="space-y-4">
+            <!-- Card Alur Kerja QR Code -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-5 text-white shadow-sm">
+                <h3 class="font-bold text-sm flex items-center gap-2 mb-3">
+                    <i class="ph ph-lightning text-amber-400 text-lg"></i> Alur Kerja QR Code DBR
+                </h3>
+                <div class="space-y-3 text-xs">
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold text-[11px] shrink-0">1</span>
+                        <div>
+                            <p class="font-semibold text-slate-200">Input / Import Aset</p>
+                            <p class="text-slate-400 text-[11px]">Daftarkan barang beserta nomor ruangan penempatan.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold text-[11px] shrink-0">2</span>
+                        <div>
+                            <p class="font-semibold text-slate-200">Cetak Label QR & Stiker</p>
+                            <p class="text-slate-400 text-[11px]">Cetak QR fisik untuk ditempel di fisik barang dan pintu ruangan.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold text-[11px] shrink-0">3</span>
+                        <div>
+                            <p class="font-semibold text-slate-200">Scan & Stock Opname Cepat</p>
+                            <p class="text-slate-400 text-[11px]">Scan QR pakai kamera HP saat audit atau pelaporan pemindahan.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-700/60">
+                    <a href="{{ url_for('asset_scan') }}" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition">
+                        <i class="ph ph-camera"></i> Buka Kamera Scanner QR
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card Riwayat Mutasi Terkini -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2 mb-3">
+                    <i class="ph ph-clock-counter-clockwise text-indigo-600 text-lg"></i> Riwayat Mutasi & Audit
+                </h3>
+                <div class="space-y-3">
+                    {% for h in recent_history %}
+                    <div class="text-xs border-l-2 border-blue-500 pl-3 py-0.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-800">{{ h.action_type }}</span>
+                            <span class="text-[10px] text-slate-400">{{ h.timestamp[:16] }}</span>
+                        </div>
+                        <p class="text-slate-600 mt-0.5 font-medium">{{ h.asset_name }} (<span class="font-mono text-blue-600">{{ h.asset_code }}</span>)</p>
+                        <p class="text-slate-500 text-[11px] mt-0.5">{{ h.notes or 'Tidak ada catatan tambahan' }}</p>
+                    </div>
+                    {% else %}
+                    <p class="text-xs text-slate-400 italic">Belum ada aktivitas mutasi barang.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

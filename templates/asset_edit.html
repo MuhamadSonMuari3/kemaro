@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Edit Aset: {{ asset.asset_code }} - Katalog Aset QR{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <div class="flex items-center gap-2 text-xs text-slate-500">
+        <a href="{{ url_for('asset_detail', asset_id=asset.id) }}" class="hover:text-blue-600 flex items-center gap-1">
+            <i class="ph ph-arrow-left"></i> Kembali ke Detail
+        </a>
+        <span>/</span>
+        <span class="text-slate-800 font-semibold">Edit Data Aset</span>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8">
+        <div class="pb-5 border-b border-slate-100 mb-6">
+            <h1 class="text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <i class="ph ph-pencil-simple text-blue-600"></i> Edit Informasi Aset
+            </h1>
+            <p class="text-xs text-slate-500 mt-1">Perbarui detail teknis, merk, nomor seri, dan informasi perolehan barang.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('asset_edit', asset_id=asset.id) }}" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Kode Aset / Registrasi</label>
+                    <input type="text" name="asset_code" value="{{ asset.asset_code }}" readonly class="w-full px-3 py-2 text-xs border border-slate-200 bg-slate-100 text-slate-500 rounded-xl font-mono font-bold">
+                    <span class="text-[10px] text-slate-400 mt-0.5 block">Kode aset terkunci untuk menjaga konsistensi QR Code.</span>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nomor Urut Pendaftaran (NUP)</label>
+                    <input type="number" name="nup" value="{{ asset.nup or 1 }}" min="1" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Nama Barang / Jenis Aset <span class="text-red-500">*</span></label>
+                <input type="text" name="name" value="{{ asset.name }}" required class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Kategori Barang</label>
+                    <select name="category_id" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500">
+                        <option value="">-- Pilih Kategori --</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if asset.category_id == cat.id %}selected{% endif %}>{{ cat.code }} - {{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Status Penggunaan</label>
+                    <select name="status" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500">
+                        <option value="Digunakan" {% if asset.status == 'Digunakan' %}selected{% endif %}>Digunakan (Aktif)</option>
+                        <option value="Disimpan" {% if asset.status == 'Disimpan' %}selected{% endif %}>Disimpan (Cadangan)</option>
+                        <option value="Perbaikan" {% if asset.status == 'Perbaikan' %}selected{% endif %}>Perbaikan / Servis</option>
+                        <option value="Dihapuskan" {% if asset.status == 'Dihapuskan' %}selected{% endif %}>Dihapuskan / Afkir</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Merk / Brand</label>
+                    <input type="text" name="brand" value="{{ asset.brand or '' }}" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Tipe / Model</label>
+                    <input type="text" name="model" value="{{ asset.model or '' }}" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nomor Seri (S/N)</label>
+                    <input type="text" name="serial_number" value="{{ asset.serial_number or '' }}" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 font-mono">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Tahun Perolehan</label>
+                    <input type="number" name="acquisition_year" value="{{ asset.acquisition_year or 2026 }}" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Biaya Perolehan (Rp)</label>
+                    <input type="number" name="acquisition_cost" value="{{ asset.acquisition_cost or 0 }}" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Catatan Tambahan & Spesifikasi</label>
+                <textarea name="notes" rows="3" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500">{{ asset.notes or '' }}</textarea>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <a href="{{ url_for('asset_detail', asset_id=asset.id) }}" class="px-4 py-2 border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold rounded-xl transition">
+                    Batal
+                </a>
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+                    <i class="ph ph-check text-base"></i> Simpan Perubahan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

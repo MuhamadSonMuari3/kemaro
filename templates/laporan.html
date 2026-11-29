@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Pusat Laporan & Ekspor - KEMARO{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <i class="ph ph-file-text text-blue-600"></i> Pusat Laporan KEMARO
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">Unduh laporan resmi Katalog Barang, Daftar Barang Ruangan (DBR), serta format cetak siap tanda tangan pimpinan.</p>
+        </div>
+    </div>
+
+    <!-- Banner Download Dokumen Laporan Rancang Bangun & SOP -->
+    <div class="bg-gradient-to-r from-slate-900 to-blue-950 rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-400/30 flex items-center justify-center text-2xl shrink-0">
+                <i class="ph ph-books"></i>
+            </div>
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-300">Dokumentasi Resmi Instansi</span>
+                <h3 class="text-base font-extrabold text-white">Laporan Rancang Bangun Sistem & SOP KEMARO</h3>
+                <p class="text-xs text-slate-300 mt-0.5">Dokumen lengkap analisis kebutuhan, arsitektur basis data, struktur menu, flowchart pemindaian QR Code, dan SOP operasional KOJK Sumsel.</p>
+            </div>
+        </div>
+        <a href="{{ url_for('download_system_report') }}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-2 shrink-0 shadow-lg shadow-blue-600/30">
+            <i class="ph ph-file-pdf text-base"></i> Unduh Dokumen Lengkap (.md)
+        </a>
+    </div>
+
+    <!-- 3 Kartu Laporan Utama -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- 1. Laporan Katalog Barang -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm flex flex-col justify-between">
+            <div>
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mb-4">
+                    <i class="ph ph-archive"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Laporan Katalog Barang</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                    Seluruh rekapitulasi data barang aset (termasuk referensi SAP) dan nonaset, nilai perolehan, nomor serial, dan status kondisi saat ini.
+                </p>
+                <div class="mt-4 py-2 px-3 bg-slate-50 rounded-xl text-xs text-slate-600">
+                    Total: <strong class="text-slate-900">{{ total_assets }} item</strong> terdaftar
+                </div>
+            </div>
+            <div class="mt-6 flex flex-col gap-2">
+                <a href="{{ url_for('katalog_buku_print') }}" target="_blank" class="w-full text-center px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-xl text-xs font-black transition flex items-center justify-center gap-2 shadow-sm">
+                    <i class="ph ph-book-open text-base"></i> Cetak Format Buku Katalog (Posisi Juni 2026)
+                </a>
+                <a href="{{ url_for('asset_export_excel') }}" class="w-full text-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                    <i class="ph ph-file-xls text-base"></i> Unduh Rekap Data (.xlsx)
+                </a>
+                <a href="{{ url_for('asset_list') }}" class="w-full text-center px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition">
+                    Lihat di Layar
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. Laporan DBR (Daftar Barang Ruangan) -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm flex flex-col justify-between">
+            <div>
+                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl mb-4">
+                    <i class="ph ph-door"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Laporan DBR per Ruangan</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                    Lembar inventarisasi barang resmi per ruangan, dilengkapi lembar tanda tangan Pimpinan dan Penanggung Jawab Ruangan (PIC).
+                </p>
+                <div class="mt-4 py-2 px-3 bg-slate-50 rounded-xl text-xs text-slate-600">
+                    Total: <strong class="text-slate-900">{{ total_rooms }} ruangan</strong> DBR aktif
+                </div>
+            </div>
+            <div class="mt-6 flex flex-col gap-2">
+                <a href="{{ url_for('dbr_list') }}" class="w-full text-center px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                    <i class="ph ph-printer text-base"></i> Pilih Ruangan & Cetak DBR
+                </a>
+                <a href="{{ url_for('download_template') }}" class="w-full text-center px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                    <i class="ph ph-download-simple"></i> Unduh Template Rekap CSV
+                </a>
+            </div>
+        </div>
+
+        <!-- 3. Cetak Label & QR Code -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm flex flex-col justify-between">
+            <div>
+                <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl mb-4">
+                    <i class="ph ph-qr-code"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Label & QR Code Massal</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                    Dokumen siap cetak untuk stiker QR Code inventaris format A4 Grid (untuk ditempel pada fisik barang) dan label kartu pintu ruangan.
+                </p>
+                <div class="mt-4 py-2 px-3 bg-slate-50 rounded-xl text-xs text-slate-600">
+                    Siap print kertas stiker label A4
+                </div>
+            </div>
+            <div class="mt-6 flex flex-col gap-2">
+                <a href="{{ url_for('print_all_labels') }}" target="_blank" class="w-full text-center px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                    <i class="ph ph-printer text-base"></i> Cetak Stiker A4 Grid
+                </a>
+                <a href="{{ url_for('qr_ruangan') }}" class="w-full text-center px-4 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold transition">
+                    Cetak Kartu QR Ruangan
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

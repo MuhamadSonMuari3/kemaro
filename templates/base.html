@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}KEMARO - Katalog Barang Elektronik & DBR KOJK Prov. Sumsel{% endblock %}</title>
+    
+    <!-- Script Anti-Flicker untuk Deteksi Tema dari localStorage -->
+    <script>
+        if (localStorage.getItem('kemaro-theme') === 'dark' || (!('kemaro-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; font-size: 11pt; color: black !important; }
+            #main-content { margin-left: 0 !important; width: 100% !important; padding: 0 !important; }
+        }
+        /* Custom scrollbar untuk sidebar */
+        aside::-webkit-scrollbar {
+            width: 5px;
+        }
+        aside::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark aside::-webkit-scrollbar-thumb {
+            background-color: #334155;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200">
+
+    <!-- Mobile Topbar (Hanya muncul di layar kecil) -->
+    <header class="lg:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 flex items-center justify-between px-4 h-16 shadow-sm no-print">
+        <div class="flex items-center space-x-2.5">
+            <button onclick="toggleSidebar()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i class="ph ph-list text-2xl"></i>
+            </button>
+            <div class="flex items-center space-x-2">
+                <img src="{{ url_for('static', filename='images/logo_ojk.png') }}" alt="Logo OJK" class="h-8 w-auto object-contain">
+                <div>
+                    <span class="font-black text-sm text-slate-900 dark:text-white tracking-tight">KEMARO</span>
+                    <span class="bg-red-100 text-red-700 text-[9px] px-1.5 py-0.2 rounded-full font-bold ml-1">SUMSEL</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+            <!-- Mobile Dark Mode Toggle Button -->
+            <button onclick="toggleTheme()" class="p-2 rounded-xl text-slate-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800" title="Ubah Tema">
+                <i id="theme-icon-mobile" class="ph ph-moon text-xl"></i>
+            </button>
+            <a href="{{ url_for('asset_scan') }}" class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                <i class="ph ph-scan text-xl"></i>
+            </a>
+        </div>
+    </header>
+
+    <!-- Overlay Mobile saat Sidebar Terbuka -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden lg:hidden no-print"></div>
+
+    <div class="flex-1 flex w-full">
+
+        <!-- ================= SIDEBAR KEMARO ================= -->
+        <aside id="sidebar" class="fixed top-0 bottom-0 left-0 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shadow-lg lg:shadow-none no-print">
+            
+            <!-- Brand / Logo Header -->
+            <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <img src="{{ url_for('static', filename='images/logo_ojk.png') }}" alt="Logo OJK" class="h-9 w-auto object-contain">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-black text-lg text-slate-900 dark:text-white tracking-tight">KEMARO</span>
+                            <span class="bg-red-100 text-red-700 text-[10px] px-2 py-0.5 rounded-full font-bold">SUMSEL</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 font-medium leading-tight">Barang Elektronik & DBR</p>
+                    </div>
+                </div>
+                <!-- Tombol Close di Mobile -->
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-slate-700 dark:hover:text-white p-1">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Tombol Cepat Scan QR -->
+            <div class="px-4 pt-4 pb-2">
+                <a href="{{ url_for('asset_scan') }}" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/80 font-bold text-xs flex items-center justify-center gap-2 transition shadow-xs">
+                    <i class="ph ph-scan text-lg text-emerald-600 dark:text-emerald-400"></i>
+                    <span>Scan QR Barang / Ruangan</span>
+                </a>
+            </div>
+
+            <!-- Navigasi Menu Sidebar (6 Pilar Utama KEMARO) -->
+            <nav class="flex-1 overflow-y-auto px-3 py-2 space-y-1 text-xs">
+                
+                <!-- 1. Dashboard -->
+                <div class="space-y-0.5">
+                    <button onclick="toggleSubmenu('sub-dashboard')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold transition {% if request.endpoint in ['dashboard', 'dashboard_stats'] %}bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold{% else %}text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                        <div class="flex items-center gap-2.5">
+                            <i class="ph ph-squares-four text-lg text-blue-600 dark:text-blue-400"></i>
+                            <span>Dashboard</span>
+                        </div>
+                        <i id="icon-sub-dashboard" class="ph ph-caret-down text-xs text-slate-400 transition-transform"></i>
+                    </button>
+                    <div id="sub-dashboard" class="pl-9 pr-2 py-1 space-y-1 {% if request.endpoint in ['dashboard', 'dashboard_stats'] %}{% else %}hidden{% endif %}">
+                        <a href="{{ url_for('dashboard_stats') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Ringkasan kategori</a>
+                        <a href="{{ url_for('dashboard_stats') }}#kondisi" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Kondisi barang</a>
+                        <a href="{{ url_for('dashboard_stats') }}#ruangan" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Per gedung/lantai/ruangan</a>
+                        <a href="{{ url_for('dashboard') }}" class="block py-1.5 px-2 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Beranda Utama</a>
+                    </div>
+                </div>
+
+                <!-- 2. Master Data -->
+                <div class="space-y-0.5">
+                    <button onclick="toggleSubmenu('sub-master')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold transition {% if request.endpoint == 'master_data' %}bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold{% else %}text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                        <div class="flex items-center gap-2.5">
+                            <i class="ph ph-database text-lg text-indigo-600 dark:text-indigo-400"></i>
+                            <span>Master Data</span>
+                        </div>
+                        <i id="icon-sub-master" class="ph ph-caret-down text-xs text-slate-400 transition-transform"></i>
+                    </button>
+                    <div id="sub-master" class="pl-9 pr-2 py-1 space-y-1 {% if request.endpoint == 'master_data' %}{% else %}hidden{% endif %}">
+                        <a href="{{ url_for('master_data', tab='lokasi') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Gedung, lantai, ruangan</a>
+                        <a href="{{ url_for('master_data', tab='kategori') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Kategori & klasifikasi</a>
+                        <a href="{{ url_for('master_data', tab='pengguna') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Pengguna ruangan (PIC)</a>
+                    </div>
+                </div>
+
+                <!-- 3. Katalog Barang -->
+                <div class="space-y-0.5">
+                    <button onclick="toggleSubmenu('sub-katalog')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold transition {% if request.endpoint in ['asset_list', 'asset_detail', 'asset_add', 'asset_edit', 'katalog_foto'] %}bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold{% else %}text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                        <div class="flex items-center gap-2.5">
+                            <i class="ph ph-archive text-lg text-emerald-600 dark:text-emerald-400"></i>
+                            <span>Katalog Barang</span>
+                        </div>
+                        <i id="icon-sub-katalog" class="ph ph-caret-down text-xs text-slate-400 transition-transform"></i>
+                    </button>
+                    <div id="sub-katalog" class="pl-9 pr-2 py-1 space-y-1 {% if request.endpoint in ['asset_list', 'asset_detail', 'asset_add', 'asset_edit', 'katalog_foto'] %}{% else %}hidden{% endif %}">
+                        <a href="{{ url_for('asset_list', type='asset') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Aset (referensi nomor SAP)</a>
+                        <a href="{{ url_for('asset_list', type='nonasset') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Nonaset</a>
+                        <a href="{{ url_for('katalog_foto') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Galeri foto</a>
+                        <a href="{{ url_for('asset_add') }}" class="block py-1.5 px-2 rounded-lg text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-800 font-semibold">+ Tambah Barang</a>
+                    </div>
+                </div>
+
+                <!-- 4. DBR Digital -->
+                <div class="space-y-0.5">
+                    <button onclick="toggleSubmenu('sub-dbr')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold transition {% if 'dbr' in request.endpoint or request.endpoint == 'qr_ruangan' %}bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold{% else %}text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                        <div class="flex items-center gap-2.5">
+                            <i class="ph ph-door text-lg text-amber-600 dark:text-amber-400"></i>
+                            <span>DBR Digital</span>
+                        </div>
+                        <i id="icon-sub-dbr" class="ph ph-caret-down text-xs text-slate-400 transition-transform"></i>
+                    </button>
+                    <div id="sub-dbr" class="pl-9 pr-2 py-1 space-y-1 {% if 'dbr' in request.endpoint or request.endpoint == 'qr_ruangan' %}{% else %}hidden{% endif %}">
+                        <a href="{{ url_for('dbr_list') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">DBR per ruangan</a>
+                        <a href="{{ url_for('qr_ruangan') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Cetak QR Code Ruangan</a>
+                        <a href="{{ url_for('print_all_labels') }}" target="_blank" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Cetak Label Stiker A4</a>
+                        <a href="{{ url_for('asset_list') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Mutasi lokasi</a>
+                    </div>
+                </div>
+
+                <!-- 5. Laporan -->
+                <div class="space-y-0.5">
+                    <button onclick="toggleSubmenu('sub-laporan')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold transition {% if request.endpoint in ['laporan', 'katalog_buku_print'] %}bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold{% else %}text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                        <div class="flex items-center gap-2.5">
+                            <i class="ph ph-file-text text-lg text-purple-600 dark:text-purple-400"></i>
+                            <span>Laporan</span>
+                        </div>
+                        <i id="icon-sub-laporan" class="ph ph-caret-down text-xs text-slate-400 transition-transform"></i>
+                    </button>
+                    <div id="sub-laporan" class="pl-9 pr-2 py-1 space-y-1 {% if request.endpoint in ['laporan', 'katalog_buku_print'] %}{% else %}hidden{% endif %}">
+                        <a href="{{ url_for('katalog_buku_print') }}" target="_blank" class="block py-1.5 px-2 rounded-lg text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-slate-800 font-bold">Cetak Buku Katalog (PDF)</a>
+                        <a href="{{ url_for('laporan') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Pusat Laporan & Rekap</a>
+                        <a href="{{ url_for('asset_export_excel') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Unduh Data Excel (.xlsx)</a>
+                        <a href="{{ url_for('dbr_list') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Cetak Lembar DBR Resmi</a>
+                    </div>
+                </div>
+
+                <!-- 6. Pengaturan -->
+                <div class="space-y-0.5">
+                    <button onclick="toggleSubmenu('sub-pengaturan')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-semibold transition {% if request.endpoint == 'pengaturan' %}bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold{% else %}text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white{% endif %}">
+                        <div class="flex items-center gap-2.5">
+                            <i class="ph ph-gear text-lg text-slate-600 dark:text-slate-400"></i>
+                            <span>Pengaturan</span>
+                        </div>
+                        <i id="icon-sub-pengaturan" class="ph ph-caret-down text-xs text-slate-400 transition-transform"></i>
+                    </button>
+                    <div id="sub-pengaturan" class="pl-9 pr-2 py-1 space-y-1 {% if request.endpoint == 'pengaturan' %}{% else %}hidden{% endif %}">
+                        <a href="{{ url_for('pengaturan', tab='peran') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Hak akses (peran)</a>
+                        <a href="{{ url_for('pengaturan', tab='riwayat') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Riwayat perubahan (Audit)</a>
+                        <a href="{{ url_for('pengaturan', tab='validasi') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Validasi data</a>
+                        <a href="{{ url_for('import_excel') }}" class="block py-1.5 px-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium">Import Excel BMN</a>
+                    </div>
+                </div>
+
+            </nav>
+
+            <!-- Mode Tema Switcher & Profil Satuan Kerja Footer Sidebar -->
+            <div class="p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+                
+                <!-- Toggle Theme Button di Sidebar -->
+                <button onclick="toggleTheme()" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-700/60 text-slate-700 dark:text-slate-200 font-semibold text-xs flex items-center justify-between transition shadow-2xs">
+                    <div class="flex items-center gap-2">
+                        <i id="theme-icon-sidebar" class="ph ph-moon text-base text-amber-500"></i>
+                        <span id="theme-text-sidebar">Mode Gelap</span>
+                    </div>
+                    <span class="text-[10px] bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-300 font-mono">Theme</span>
+                </button>
+
+                <!-- Status User Login & Logout -->
+                {% if current_user %}
+                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 shadow-2xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center text-xs shrink-0">
+                            {{ current_user.username[:1].upper() }}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">{{ current_user.fullname }}</div>
+                            <div class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wider">{{ current_user.role }}</div>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('logout') }}" title="Keluar / Logout" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 transition">
+                        <i class="ph ph-sign-out text-base"></i>
+                    </a>
+                </div>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition shadow-sm">
+                    <i class="ph ph-sign-in text-base"></i>
+                    <span>Masuk / Login</span>
+                </a>
+                {% endif %}
+
+                <!-- Info Satuan Kerja -->
+                <div class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/70">
+                    <div class="text-[9px] uppercase font-bold tracking-wider text-slate-400 dark:text-slate-500">Satuan Kerja</div>
+                    <div class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">KOJK Prov. Sumsel</div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">Satker: 7127010000</div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- ================= MAIN CONTENT AREA ================= -->
+        <div id="main-content" class="flex-1 lg:ml-64 flex flex-col min-h-screen w-full min-w-0 transition-all duration-200">
+            
+            <!-- Topbar Desktop Minimalis -->
+            <div class="hidden lg:flex items-center justify-between px-8 py-3.5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 no-print">
+                <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span class="font-bold text-slate-800 dark:text-slate-200">KOJK Provinsi Sumatera Selatan</span>
+                    <span>&bull;</span>
+                    <span>Sistem Informasi KEMARO</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <!-- User Profile Pill di Topbar Desktop -->
+                    {% if current_user %}
+                    <div class="flex items-center gap-2 px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-medium border border-slate-200/80 dark:border-slate-700">
+                        <i class="ph ph-user-circle text-blue-600 dark:text-blue-400 text-base"></i>
+                        <span class="font-bold text-slate-800 dark:text-slate-100">{{ current_user.fullname }}</span>
+                        <span class="text-[10px] bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold px-1.5 py-0.2 rounded">{{ current_user.role }}</span>
+                        <a href="{{ url_for('logout') }}" title="Keluar" class="ml-1 text-slate-400 hover:text-red-600">
+                            <i class="ph ph-sign-out text-sm"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs">
+                        <i class="ph ph-sign-in"></i> Login
+                    </a>
+                    {% endif %}
+
+                    <!-- Quick Toggle Theme di Topbar Desktop -->
+                    <button onclick="toggleTheme()" class="p-2 rounded-xl text-slate-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Ganti Mode Gelap / Terang">
+                        <i id="theme-icon-topbar" class="ph ph-moon text-lg"></i>
+                    </button>
+                    <span class="text-xs text-slate-400 dark:text-slate-500 font-medium"><i class="ph ph-calendar-blank"></i> {{ today_date }}</span>
+                    <a href="{{ url_for('asset_scan') }}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition border border-emerald-200 dark:border-emerald-800 flex items-center gap-1.5">
+                        <i class="ph ph-scan text-sm"></i>
+                        <span>Scan QR</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash Notification Messages -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 no-print w-full">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="p-4 mb-3 rounded-xl border flex items-center justify-between {% if category == 'success' %}bg-emerald-50 dark:bg-emerald-950/70 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200{% elif category == 'danger' %}bg-red-50 dark:bg-red-950/70 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200{% else %}bg-blue-50 dark:bg-blue-950/70 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200{% endif %}">
+                                <div class="flex items-center gap-2">
+                                    <i class="ph {% if category == 'success' %}ph-check-circle text-emerald-600 dark:text-emerald-400{% else %}ph-info text-blue-600 dark:text-blue-400{% endif %} text-xl"></i>
+                                    <span class="text-sm font-medium">{{ message }}</span>
+                                </div>
+                                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+                                    <i class="ph ph-x"></i>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            <!-- Main Page Content Block -->
+            <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+                {% block content %}{% endblock %}
+            </main>
+
+            <!-- Footer -->
+            <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500 dark:text-slate-400 no-print mt-auto">
+                <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+                    <div>
+                        &copy; 2026 <strong>KEMARO</strong> – Katalog Barang Elektronik dan Manajemen Daftar Barang Ruangan.
+                    </div>
+                    <div class="text-slate-400 dark:text-slate-500 font-medium">
+                        Kantor OJK Provinsi Sumatera Selatan (KOJK Sumsel)
+                    </div>
+                </div>
+            </footer>
+
+        </div>
+    </div>
+
+    <!-- Script Kontrol Sidebar, Submenu, dan Dark / Light Mode -->
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        function toggleSubmenu(id) {
+            const sub = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (sub) {
+                sub.classList.toggle('hidden');
+                if (icon) {
+                    icon.classList.toggle('rotate-180');
+                }
+            }
+        }
+
+        // Logic Dark / Light Mode Toggle
+        function updateThemeUI(isDark) {
+            const iconSidebar = document.getElementById('theme-icon-sidebar');
+            const textSidebar = document.getElementById('theme-text-sidebar');
+            const iconTopbar = document.getElementById('theme-icon-topbar');
+            const iconMobile = document.getElementById('theme-icon-mobile');
+
+            if (isDark) {
+                if (iconSidebar) iconSidebar.className = "ph ph-sun text-base text-yellow-400";
+                if (textSidebar) textSidebar.textContent = "Mode Terang";
+                if (iconTopbar) iconTopbar.className = "ph ph-sun text-lg text-yellow-400";
+                if (iconMobile) iconMobile.className = "ph ph-sun text-xl text-yellow-400";
+            } else {
+                if (iconSidebar) iconSidebar.className = "ph ph-moon text-base text-amber-500";
+                if (textSidebar) textSidebar.textContent = "Mode Gelap";
+                if (iconTopbar) iconTopbar.className = "ph ph-moon text-lg text-slate-600";
+                if (iconMobile) iconMobile.className = "ph ph-moon text-xl text-slate-600";
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('kemaro-theme', 'light');
+                updateThemeUI(false);
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('kemaro-theme', 'dark');
+                updateThemeUI(true);
+            }
+        }
+
+        // Sync icons on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            updateThemeUI(isDark);
+        });
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

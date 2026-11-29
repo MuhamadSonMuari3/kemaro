@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Daftar Barang Ruangan (DBR) - Katalog Aset QR{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <i class="ph ph-door text-blue-600"></i> Daftar Barang Ruangan (DBR)
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">Daftar ruangan penempatan aset untuk memudahkan pengawasan, inventarisasi, dan pelaporan berkala.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{{ url_for('room_add') }}" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow-sm transition">
+                <i class="ph ph-plus-circle text-lg"></i> Tambah Ruangan Baru
+            </a>
+        </div>
+    </div>
+
+    <!-- Grid Ruangan -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {% for room in rooms %}
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden flex flex-col justify-between">
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="px-2.5 py-1 text-xs font-mono font-bold rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+                        {{ room.code }}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                        <i class="ph ph-cube"></i> {{ room.total_items }} Unit Barang
+                    </span>
+                </div>
+
+                <h3 class="text-lg font-bold text-slate-900">{{ room.name }}</h3>
+                <p class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                    <i class="ph ph-map-pin text-slate-400"></i> {{ room.building or '-' }} • {{ room.floor or '-' }}
+                </p>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between text-slate-600">
+                        <span class="text-slate-400">Penanggung Jawab:</span>
+                        <span class="font-medium text-slate-800">{{ room.pic_name or 'Belum ditentukan' }}</span>
+                    </div>
+                    {% if room.pic_nip %}
+                    <div class="flex items-center justify-between text-slate-600">
+                        <span class="text-slate-400">NIP/Identitas:</span>
+                        <span class="font-mono text-slate-700">{{ room.pic_nip }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="text-slate-500 italic text-[11px] mt-1">
+                        {{ room.description or 'Tidak ada keterangan khusus.' }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Action -->
+            <div class="bg-slate-50 px-5 py-3 border-t border-slate-100 flex items-center justify-between">
+                <a href="{{ url_for('dbr_detail', room_id=room.id) }}" class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800">
+                    Buka Lembar DBR <i class="ph ph-arrow-right"></i>
+                </a>
+                <div class="flex items-center gap-2">
+                    <a href="{{ url_for('dbr_print', room_id=room.id) }}" target="_blank" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center gap-1" title="Cetak Lembar DBR">
+                        <i class="ph ph-printer"></i> Cetak DBR
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
