@@ -171,18 +171,27 @@ def init_db():
     )
     ''')
 
-    # Seed data user admin atul jika belum ada
+    # Seed data user adminlog@kopg.go.id (Super Admin Utama)
+    import hashlib
+    adminlog_pwd = hashlib.sha256('logistik123'.encode('utf-8')).hexdigest()
+    cursor.execute("SELECT COUNT(*) FROM users WHERE username = 'adminlog@kopg.go.id'")
+    if cursor.fetchone()[0] == 0:
+        cursor.execute('''
+        INSERT INTO users (username, password_hash, fullname, nip, role, is_active)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ''', ('adminlog@kopg.go.id', adminlog_pwd, 'Admin Logistik KOPG', '199501012022011001', 'super_admin', 1))
+    else:
+        cursor.execute("UPDATE users SET password_hash = ?, is_active = 1, role = 'super_admin' WHERE username = 'adminlog@kopg.go.id'", (adminlog_pwd,))
+
+    # Seed data user atul (cadangan/opsional)
     cursor.execute("SELECT COUNT(*) FROM users WHERE username = 'atul'")
     if cursor.fetchone()[0] == 0:
-        import hashlib
         pwd_hash = hashlib.sha256('atul123'.encode('utf-8')).hexdigest()
         cursor.execute('''
         INSERT INTO users (username, password_hash, fullname, nip, role, is_active)
         VALUES (?, ?, ?, ?, ?, ?)
         ''', ('atul', pwd_hash, 'Administrator KEMARO', '199501012022011001', 'super_admin', 1))
     else:
-        # Pastikan password di-reset ke atul123 jika sudah ada
-        import hashlib
         pwd_hash = hashlib.sha256('atul123'.encode('utf-8')).hexdigest()
         cursor.execute("UPDATE users SET password_hash = ? WHERE username = 'atul'", (pwd_hash,))
 
