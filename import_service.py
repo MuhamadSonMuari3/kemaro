@@ -184,21 +184,34 @@ def parse_dbr_room_blocks(rows_data):
             for cell_idx, cell in enumerate(row):
                 cell_s = str(cell).strip()
                 if "NAMA RUANGAN" in cell_s.upper():
-                    # Ambil nilai setelah titik dua ':'
-                    val = cell_s.split(':')[-1].strip()
+                    # Jika ada titik dua di dalam sel yang sama
+                    if ':' in cell_s:
+                        val = cell_s.split(':', 1)[-1].strip()
+                    else:
+                        val = ''
+                    # Jika nilai di sel berikutnya
                     if not val and cell_idx + 1 < len(row):
-                        val = str(row[cell_idx + 1]).replace(':', '').strip()
-                    if val:
+                        next_val = str(row[cell_idx + 1]).strip()
+                        if next_val.startswith(':'):
+                            next_val = next_val[1:].strip()
+                        val = next_val
+                    if val and val.upper() != 'NAMA RUANGAN':
                         current_room_name = val
                 
                 if "KODE RUANGAN" in cell_s.upper():
-                    val = cell_s.split(':')[-1].strip()
+                    if ':' in cell_s:
+                        val = cell_s.split(':', 1)[-1].strip()
+                    else:
+                        val = ''
                     if not val and cell_idx + 1 < len(row):
-                        val = str(row[cell_idx + 1]).replace(':', '').strip()
-                    if val:
+                        next_val = str(row[cell_idx + 1]).strip()
+                        if next_val.startswith(':'):
+                            next_val = next_val[1:].strip()
+                        val = next_val
+                    if val and val.upper() != 'KODE RUANGAN':
                         current_room_code = val
 
-            if current_room_code:
+            if current_room_code and current_room_code.upper() != 'KODE RUANGAN':
                 # Tentukan estimasi gedung & lantai dari kode ruangan (misal: 010101 -> Lantai 1)
                 floor_name = 'Lantai Dasar'
                 if len(current_room_code) >= 2 and current_room_code[:2].isdigit():
