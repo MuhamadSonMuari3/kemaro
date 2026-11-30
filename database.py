@@ -11,7 +11,7 @@ TURSO_AUTH_TOKEN = os.environ.get('TURSO_AUTH_TOKEN', 'eyJhbGciOiJFZERTQSIsInR5c
 BASE_DIR = os.path.dirname(__file__)
 SRC_DB = os.path.join(BASE_DIR, 'sim_aset.db')
 
-if os.environ.get('VERCEL') and not TURSO_URL:
+if os.environ.get('VERCEL'):
     DATABASE_PATH = os.path.join(tempfile.gettempdir(), 'sim_aset.db')
     if not os.path.exists(DATABASE_PATH) and os.path.exists(SRC_DB):
         try:
