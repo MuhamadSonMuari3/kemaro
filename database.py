@@ -6,7 +6,7 @@ from turso_client import TursoConnection
 
 # Turso Cloud Database Credentials (bisa dari ENV atau default yang telah diset)
 TURSO_URL = os.environ.get('TURSO_DATABASE_URL', 'libsql://kemaro-db-muhamadsonmuari3.aws-ap-southeast-1.turso.io')
-TURSO_AUTH_TOKEN = os.environ.get('TURSO_AUTH_TOKEN', 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTU5NTI3NDUsImlkIjoiMDFhMjI3MWYtNWEwMS03MzQ3LWExNWMtN2Q5MTM3ZjUzODkyIiwia2lkIjoiYm81T3lGRHBLaHdCRjBXblVOdXlDZ2pKbXlBTlZNSW1YYXkyMVNBa3FXNCIsInJpZCI6IjdjY2RkMjA0LTYyNzItNGY5Ni1iNWRkLTM1ZmNlZDRmN2VlMiJ9.WgM0qUW6Wdp2ws6tc26blHEL_ja8WXPRFtb69Ep0SNDvVBLYDyJAcUMztuRRekiodnsEm-NkfK04uao7yxlnAw')
+TURSO_AUTH_TOKEN = os.environ.get('TURSO_AUTH_TOKEN', 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTYwMjU3MTQsImlkIjoiMDFhMjI3MWYtNWEwMS03MzQ3LWExNWMtN2Q5MTM3ZjUzODkyIiwia2lkIjoiYm81T3lGRHBLaHdCRjBXblVOdXlDZ2pKbXlBTlZNSW1YYXkyMVNBa3FXNCIsInJpZCI6IjdjY2RkMjA0LTYyNzItNGY5Ni1iNWRkLTM1ZmNlZDRmN2VlMiJ9.gcaEvjLXJR1x-svC0lSyvfuOoERIhit7TrhyazBikMj03VdJG28jflAmZk772tBYovuzDQmhmeROrci8BlwiCw')
 
 BASE_DIR = os.path.dirname(__file__)
 SRC_DB = os.path.join(BASE_DIR, 'sim_aset.db')
