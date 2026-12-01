@@ -2,9 +2,9 @@ import os
 import hashlib
 from datetime import datetime
 from functools import wraps
-from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, Response, session, send_from_directory
+from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, Response, session, send_from_directory, send_file
 from database import get_db, init_db
-from qr_service import generate_asset_qr
+from qr_service import generate_asset_qr, build_asset_qr_image, build_room_qr_image
 from import_service import parse_and_import_excel
 
 app = Flask(__name__)
@@ -41,15 +41,32 @@ def require_login_globally():
             # Jika user belum login, alihkan langsung ke halaman login
             return redirect(url_for('login', next=request.url))
 
-# Endpoint untuk melayani QR Code dari temp directory jika di Vercel atau static jika di local
+# Endpoint untuk melayani QR Code secara on-the-fly di memory (kompatibel dengan Vercel Serverless) atau dari static local
 @app.route('/static/qrcodes/<path:filename>')
 def serve_dynamic_qrcode(filename):
-    if os.environ.get('VERCEL'):
-        import tempfile
-        tmp_dir = os.path.join(tempfile.gettempdir(), 'qrcodes')
-        if os.path.exists(os.path.join(tmp_dir, filename)):
-            return send_from_directory(tmp_dir, filename)
     local_dir = os.path.join(app.root_path, 'static', 'qrcodes')
+    if os.path.exists(os.path.join(local_dir, filename)):
+        return send_from_directory(local_dir, filename)
+
+    conn = get_db()
+    try:
+        if filename.startswith('room_') and filename.endswith('.png'):
+            room_code = filename[5:-4]
+            room = conn.execute('SELECT id FROM rooms WHERE code = ?', (room_code,)).fetchone()
+            if room:
+                buf = build_room_qr_image(room_code, room['id'])
+                return send_file(buf, mimetype='image/png')
+        elif filename.startswith('qr_') and filename.endswith('.png'):
+            asset = conn.execute(
+                'SELECT asset_code FROM assets WHERE qr_code_path = ?',
+                (f"qrcodes/{filename}",)
+            ).fetchone()
+            if asset:
+                buf = build_asset_qr_image(asset['asset_code'])
+                return send_file(buf, mimetype='image/png')
+    finally:
+        conn.close()
+
     return send_from_directory(local_dir, filename)
 
 # ----------------- 0. AUTENTIKASI (LOGIN & LOGOUT) -----------------
