@@ -66,8 +66,8 @@ def parse_and_import_excel(file_stream, filename):
             meta = room_metadata.get(room_code, {})
             building = item.get('building') or meta.get('building') or 'Gedung Kantor OJK'
             floor = item.get('floor') or meta.get('floor') or 'Lantai ' + room_code[:2] if len(room_code) >= 2 and room_code[:2].isdigit() else 'Lantai Dasar'
-            pic_name = meta.get('pic_name') or 'DOYOBA SIE PRATAMA'
-            pic_nip = meta.get('pic_nip') or '01115'
+            pic_name = meta.get('pic_name') or 'PEGAWAI A'
+            pic_nip = meta.get('pic_nip') or '00000'
 
             cursor.execute('''
                 INSERT INTO rooms (code, name, building, floor, pic_name, pic_nip, description)
@@ -222,8 +222,8 @@ def parse_dbr_room_blocks(rows_data):
                     'name': current_room_name or f"Ruang {current_room_code}",
                     'building': 'Gedung Kantor OJK',
                     'floor': floor_name,
-                    'pic_name': 'DOYOBA SIE PRATAMA',
-                    'pic_nip': '01115'
+                    'pic_name': 'PEGAWAI A',
+                    'pic_nip': '00000'
                 }
             continue
 
