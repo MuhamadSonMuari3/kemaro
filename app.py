@@ -1,4 +1,5 @@
 import os
+import base64
 import hashlib
 from datetime import datetime
 from functools import wraps
@@ -518,11 +519,17 @@ def asset_edit(asset_id):
         photo = request.files.get('photo')
         if photo and photo.filename:
             ext = os.path.splitext(photo.filename)[1].lower()
-            if ext in ('.jpg', '.jpeg', '.png', '.webp', '.gif'):
-                upload_dir = os.path.join(app.root_path, 'static', 'uploads')
-                os.makedirs(upload_dir, exist_ok=True)
-                photo_filename = f"asset_{asset_id}_{datetime.now().strftime('%Y%m%d%H%M%S')}{ext}"
-                photo.save(os.path.join(upload_dir, photo_filename))
+            mime_map = {
+                '.jpg': 'image/jpeg',
+                '.jpeg': 'image/jpeg',
+                '.png': 'image/png',
+                '.webp': 'image/webp',
+                '.gif': 'image/gif',
+            }
+            if ext in mime_map:
+                raw_bytes = photo.read()
+                b64_str = base64.b64encode(raw_bytes).decode('utf-8')
+                photo_filename = f"data:{mime_map[ext]};base64,{b64_str}"
             else:
                 flash('Format foto tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF.', 'warning')
 

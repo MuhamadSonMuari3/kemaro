@@ -170,8 +170,9 @@
 
                             <td class="py-3.5 px-4 text-center">
                                 {% if asset.photo_filename %}
-                                <a href="{{ url_for('static', filename='uploads/' + asset.photo_filename) }}" target="_blank">
-                                    <img src="{{ url_for('static', filename='uploads/' + asset.photo_filename) }}" alt="{{ asset.name }}" class="w-10 h-10 object-cover inline-block border border-slate-200 rounded-lg bg-white hover:scale-150 transition-transform">
+                                {% set photo_src = asset.photo_filename if asset.photo_filename.startswith('data:') else url_for('static', filename='uploads/' + asset.photo_filename) %}
+                                <a href="{{ photo_src }}" target="_blank">
+                                    <img src="{{ photo_src }}" alt="{{ asset.name }}" class="w-10 h-10 object-cover inline-block border border-slate-200 rounded-lg bg-white hover:scale-150 transition-transform">
                                 </a>
                                 {% else %}
                                 <span class="text-slate-300">-</span>
