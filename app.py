@@ -371,6 +371,25 @@ def asset_list():
     total_items = cursor.execute(count_sql, params).fetchone()[0]
     total_pages = max(1, (total_items + per_page - 1) // per_page)
 
+
+@app.route('/master-data/pic/<int:room_id>/edit', methods=['POST'])
+def master_data_pic_edit(room_id):
+    pic_name = request.form.get('pic_name', '').strip()
+    pic_nip = request.form.get('pic_nip', '').strip()
+
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute('''
+        UPDATE rooms
+        SET pic_name = ?, pic_nip = ?
+        WHERE id = ?
+    ''', (pic_name, pic_nip, room_id))
+    conn.commit()
+    conn.close()
+
+    flash('Data PIC ruangan berhasil diperbarui.', 'success')
+    return redirect(url_for('master_data', tab='users', q=request.form.get('q', ''), page=request.form.get('page', 1)))
+
     # Ambil data aset 10 per halaman
     sql = f'''
         SELECT a.*, r.name as room_name, r.code as room_code, c.name as category_name
@@ -890,6 +909,25 @@ def master_data():
         users_pic = cursor.execute(sql, query_params).fetchall()
 
     total_pages = max(1, (total_items + per_page - 1) // per_page)
+
+
+@app.route('/master-data/pic/<int:room_id>/edit', methods=['POST'])
+def master_data_pic_edit(room_id):
+    pic_name = request.form.get('pic_name', '').strip()
+    pic_nip = request.form.get('pic_nip', '').strip()
+
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute('''
+        UPDATE rooms
+        SET pic_name = ?, pic_nip = ?
+        WHERE id = ?
+    ''', (pic_name, pic_nip, room_id))
+    conn.commit()
+    conn.close()
+
+    flash('Data PIC ruangan berhasil diperbarui.', 'success')
+    return redirect(url_for('master_data', tab='users', q=request.form.get('q', ''), page=request.form.get('page', 1)))
 
     pagination = {
         'page': page,
