@@ -891,6 +891,21 @@ def master_data():
 
     total_pages = max(1, (total_items + per_page - 1) // per_page)
 
+    pagination = {
+        'page': page,
+        'per_page': per_page,
+        'total_items': total_items,
+        'total_pages': total_pages,
+        'has_prev': page > 1,
+        'has_next': page < total_pages,
+        'prev_page': page - 1,
+        'next_page': page + 1,
+        'start_index': offset + 1 if total_items > 0 else 0,
+        'end_index': min(offset + per_page, total_items)
+    }
+
+    conn.close()
+    return render_template('master_data.html', active_tab=tab, rooms=rooms, categories=categories, users_pic=users_pic, pagination=pagination)
 
 @app.route('/master-data/pic/<int:room_id>/edit', methods=['POST'])
 def master_data_pic_edit(room_id):
@@ -909,22 +924,6 @@ def master_data_pic_edit(room_id):
 
     flash('Data PIC ruangan berhasil diperbarui.', 'success')
     return redirect(url_for('master_data', tab='users', q=request.form.get('q', ''), page=request.form.get('page', 1)))
-
-    pagination = {
-        'page': page,
-        'per_page': per_page,
-        'total_items': total_items,
-        'total_pages': total_pages,
-        'has_prev': page > 1,
-        'has_next': page < total_pages,
-        'prev_page': page - 1,
-        'next_page': page + 1,
-        'start_index': offset + 1 if total_items > 0 else 0,
-        'end_index': min(offset + per_page, total_items)
-    }
-
-    conn.close()
-    return render_template('master_data.html', active_tab=tab, rooms=rooms, categories=categories, users_pic=users_pic, pagination=pagination)
 
 @app.route('/laporan')
 def laporan():
