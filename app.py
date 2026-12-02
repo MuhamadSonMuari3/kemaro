@@ -513,14 +513,26 @@ def asset_edit(asset_id):
         acquisition_year = int(request.form.get('acquisition_year', 2026))
         acquisition_cost = float(request.form.get('acquisition_cost', 0))
         notes = request.form.get('notes', '').strip()
+        photo_filename = asset['photo_filename']
+
+        photo = request.files.get('photo')
+        if photo and photo.filename:
+            ext = os.path.splitext(photo.filename)[1].lower()
+            if ext in ('.jpg', '.jpeg', '.png', '.webp', '.gif'):
+                upload_dir = os.path.join(app.root_path, 'static', 'uploads')
+                os.makedirs(upload_dir, exist_ok=True)
+                photo_filename = f"asset_{asset_id}_{datetime.now().strftime('%Y%m%d%H%M%S')}{ext}"
+                photo.save(os.path.join(upload_dir, photo_filename))
+            else:
+                flash('Format foto tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF.', 'warning')
 
         cursor.execute('''
             UPDATE assets
             SET name = ?, nup = ?, category_id = ?, status = ?, brand = ?,
                 model = ?, serial_number = ?, acquisition_year = ?,
-                acquisition_cost = ?, notes = ?, updated_at = CURRENT_TIMESTAMP
+                acquisition_cost = ?, notes = ?, photo_filename = ?, updated_at = CURRENT_TIMESTAMP
             WHERE id = ?
-        ''', (name, nup, category_id, status, brand, model, serial_number, acquisition_year, acquisition_cost, notes, asset_id))
+        ''', (name, nup, category_id, status, brand, model, serial_number, acquisition_year, acquisition_cost, notes, photo_filename, asset_id))
         conn.commit()
         conn.close()
 
