@@ -286,26 +286,42 @@
                         </div>
                     </td>
 
-                    <!-- Item Kiri: Foto -->
+                    <!-- Item Kiri: Foto & QR Code Berdampingan -->
                     <td class="image-cell">
-                        {% if row.item1.photo_filename %}
-                        <img src="{{ url_for('static', filename='uploads/' + row.item1.photo_filename) }}" alt="{{ row.item1.name }}">
-                        {% elif row.item1.qr_code_path %}
-                        <img src="{{ url_for('static', filename=row.item1.qr_code_path) }}" alt="QR {{ row.item1.asset_code }}" style="max-height: 3.2cm;">
-                        <div style="font-size: 7pt; color: #64748b; font-weight: bold; margin-top: 2px;">{{ row.item1.asset_code }}</div>
+                        {% if row.item1.photo_filename or row.item1.qr_code_path %}
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap;">
+                            {% if row.item1.photo_filename %}
+                            {% set photo1_src = row.item1.photo_filename if row.item1.photo_filename.startswith('data:') else url_for('static', filename='uploads/' + row.item1.photo_filename) %}
+                            <img src="{{ photo1_src }}" alt="{{ row.item1.name }}" style="max-height: 3cm; max-width: 50%; object-fit: contain;">
+                            {% endif %}
+                            {% if row.item1.qr_code_path %}
+                            <div style="text-align: center;">
+                                <img src="{{ url_for('static', filename=row.item1.qr_code_path) }}" alt="QR {{ row.item1.asset_code }}" style="max-height: 2.6cm; width: auto;">
+                                <div style="font-size: 6.5pt; color: #64748b; font-weight: bold; margin-top: 2px;">{{ row.item1.asset_code }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
                         {% else %}
                         <div class="no-photo-placeholder">FOTO BELUM TERSEDIA</div>
                         {% endif %}
                     </td>
 
-                    <!-- Item Kanan: Foto (Sesuai Layout Selang-Seling Template Lampiran) -->
+                    <!-- Item Kanan: Foto & QR Code Berdampingan (Sesuai Layout Selang-Seling Template Lampiran) -->
                     {% if row.item2 %}
                     <td class="image-cell">
-                        {% if row.item2.photo_filename %}
-                        <img src="{{ url_for('static', filename='uploads/' + row.item2.photo_filename) }}" alt="{{ row.item2.name }}">
-                        {% elif row.item2.qr_code_path %}
-                        <img src="{{ url_for('static', filename=row.item2.qr_code_path) }}" alt="QR {{ row.item2.asset_code }}" style="max-height: 3.2cm;">
-                        <div style="font-size: 7pt; color: #64748b; font-weight: bold; margin-top: 2px;">{{ row.item2.asset_code }}</div>
+                        {% if row.item2.photo_filename or row.item2.qr_code_path %}
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap;">
+                            {% if row.item2.photo_filename %}
+                            {% set photo2_src = row.item2.photo_filename if row.item2.photo_filename.startswith('data:') else url_for('static', filename='uploads/' + row.item2.photo_filename) %}
+                            <img src="{{ photo2_src }}" alt="{{ row.item2.name }}" style="max-height: 3cm; max-width: 50%; object-fit: contain;">
+                            {% endif %}
+                            {% if row.item2.qr_code_path %}
+                            <div style="text-align: center;">
+                                <img src="{{ url_for('static', filename=row.item2.qr_code_path) }}" alt="QR {{ row.item2.asset_code }}" style="max-height: 2.6cm; width: auto;">
+                                <div style="font-size: 6.5pt; color: #64748b; font-weight: bold; margin-top: 2px;">{{ row.item2.asset_code }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
                         {% else %}
                         <div class="no-photo-placeholder">FOTO BELUM TERSEDIA</div>
                         {% endif %}
